@@ -31,7 +31,6 @@ public class ServiceCollectionExtensionsTests
                 {
                     ConnectionString = "Host=localhost;Database=feature_flags;Username=test;Password=test",
                 }));
-        services.AddDbContext<PostgresDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
         services.AddDbContext<ReadOnlyPostgresDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         var returnedServices = services.AddRepositories(configuration);

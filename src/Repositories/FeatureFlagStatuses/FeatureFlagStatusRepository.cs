@@ -10,7 +10,6 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 using Microsoft.Extensions.Logging;
 
 public partial class FeatureFlagStatusRepository(
-    PostgresDbContext context,
     ReadOnlyPostgresDbContext readOnlyContext,
     ILogger<FeatureFlagStatusRepository> logger)
     : IFeatureFlagStatusRepository

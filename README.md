@@ -33,7 +33,6 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 - `src/Database` holds the EF Core `DbContext`s, entities and PostgreSQL connection set-up (including IAM tokens)
 - `src/Models` holds the request, validator and response models
 - `tests/*.Tests` hold the unit tests for each project. `tests/Database.PostgreSQL.Tests` uses Testcontainers
-- `tests/Endpoints` holds `.http` requests for every endpoint (see [Running tests](#running-tests))
 - `changelog` holds the Liquibase changelog, schema and seed data
 - `compose.yml` starts PostgreSQL, applies the changelog and runs this API
 
@@ -123,21 +122,6 @@ On CDP, logs go to the console in Elastic Common Schema format.
 dotnet test infra-feature-flag.slnx      # unit and database tests (needs Docker)
 dotnet format infra-feature-flag.slnx    # format the code; the build also runs StyleCop and Sonar analysers
 ```
-
-### Endpoint requests (`tests/Endpoints`)
-
-`tests/Endpoints` holds JetBrains HTTP client requests, with asserts, grouped by area (`health`, `evaluate`).
-`security/Security.http` checks that a missing or wrong `x-api-key` and a missing `x-cdp-request-id` are rejected.
-Run them from the IDE or with `ijhttp`:
-
-```bash
-cd tests/Endpoints
-ijhttp --env-file http-client.env.json --env local health/Health.http evaluate/Evaluate.http security/Security.http
-```
-
-- `local` expects this API on 8085, the port of the `Development` launch profile, and PostgreSQL on 5432.
-- The group and flag used by `evaluate/Evaluate.http` come from the `testcontainer` seed. To load it locally, run
-  Liquibase with `--context-filter=default,testcontainer`.
 
 ## Monitoring
 

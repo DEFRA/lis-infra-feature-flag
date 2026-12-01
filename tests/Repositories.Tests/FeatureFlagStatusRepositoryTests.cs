@@ -89,11 +89,10 @@ public class FeatureFlagStatusRepositoryTests
             await writeContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        await using var context = new PostgresDbContext(CreateOptions<PostgresDbContext>(databaseName));
         await using var readOnlyContext =
             new ReadOnlyPostgresDbContext(CreateOptions<ReadOnlyPostgresDbContext>(databaseName));
         var logger = Substitute.For<ILogger<FeatureFlagStatusRepository>>();
-        var sut = new FeatureFlagStatusRepository(context, readOnlyContext, logger);
+        var sut = new FeatureFlagStatusRepository(readOnlyContext, logger);
 
         var result = await sut.GetList(x => x.Group.Name == "Payments", TestContext.Current.CancellationToken);
 
