@@ -58,7 +58,7 @@ public class FeatureFlagContractTests
             Features =
             [
                 new FeatureFlagStatus() { FlagName = "flag-1", FlagEnabled = true, },
-                new FeatureFlagStatus() { FlagName = "flag-2", FlagEnabled = false, }
+                new FeatureFlagStatus() { FlagName = "flag-2", FlagEnabled = false, },
             ],
         };
 

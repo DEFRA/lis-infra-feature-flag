@@ -37,14 +37,9 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
 
             NpgsqlDataSource dataSource;
 
-            if (config.UseIamAuthentication)
-            {
-                dataSource = CreateIamAuthDataSource(connectionIdentifier);
-            }
-            else
-            {
-                dataSource = CreateStandardDataSource(connectionIdentifier);
-            }
+            dataSource = config.UseIamAuthentication
+                ? CreateIamAuthDataSource(connectionIdentifier)
+                : CreateStandardDataSource(connectionIdentifier);
 
             dataSources[connectionIdentifier] = dataSource;
             return dataSource;
@@ -102,10 +97,10 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
         builder.UsePeriodicPasswordProvider(
             passwordProvider: async (_, ct) =>
             {
-                var token = await iamTokenGenerator!.GenerateAuthTokenAsync(
+                var token = await iamTokenGenerator.GenerateAuthTokenAsync(
                     host,
                     config.Port,
-                    config.User!);
+                    config.User);
                 return token;
             },
             successRefreshInterval: TimeSpan.FromMinutes(10), // Refresh every 10 minutes

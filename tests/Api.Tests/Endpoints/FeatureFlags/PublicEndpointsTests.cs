@@ -34,7 +34,7 @@ public class PublicEndpointsTests
 
         var routePatterns = endpoints
             .Select(endpoint => endpoint.RoutePattern.RawText)
-            .OrderBy(pattern => pattern)
+            .OrderBy(pattern => pattern, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         endpoints.Count.ShouldBe(2);
@@ -101,7 +101,7 @@ public class PublicEndpointsTests
                 Features =
                 [
                     new FeatureFlagStatus() { FlagName = "new-ui-1", FlagEnabled = true },
-                    new FeatureFlagStatus() { FlagName = "new-ui-2", FlagEnabled = false }
+                    new FeatureFlagStatus() { FlagName = "new-ui-2", FlagEnabled = false },
                 ],
             });
 
