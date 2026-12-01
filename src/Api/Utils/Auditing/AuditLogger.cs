@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Utils.Auditing;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Utils.Auditing;
 
 using System.Diagnostics.CodeAnalysis;
 using Serilog;

@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services;
+namespace Defra.Livestock.Infra.FeatureFlag.Services;
 
 using Defra.Livestock.Sdk.Api.Strategies;
 using Microsoft.Extensions.Configuration;

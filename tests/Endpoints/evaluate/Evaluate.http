@@ -1,0 +1,29 @@
+### Evaluate every flag in a group
+GET {{host}}/evaluate/{{groupName}}
+x-api-key: {{apiKey}}
+x-cdp-request-id: {{$guid}}
+product-name: {{productName}}
+environment-name: {{environmentName}}
+Accept: application/json
+
+> ../asserts/Should_be_200_OK.js
+
+### Evaluate a single flag in a group
+GET {{host}}/evaluate/{{groupName}}/{{flagName}}
+x-api-key: {{apiKey}}
+x-cdp-request-id: {{$guid}}
+product-name: {{productName}}
+environment-name: {{environmentName}}
+Accept: application/json
+
+> ../asserts/Should_be_200_OK.js
+
+### Evaluate an unknown group
+GET {{host}}/evaluate/does-not-exist
+x-api-key: {{apiKey}}
+x-cdp-request-id: {{$guid}}
+product-name: {{productName}}
+environment-name: {{environmentName}}
+Accept: application/json
+
+> ../asserts/Should_be_404.js

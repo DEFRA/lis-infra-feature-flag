@@ -2,9 +2,9 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+namespace Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Repositories;
-using Lis.Infra.FeatureFlag.Database.Entities;
 
 public interface IFeatureFlagStatusRepository : IRepoListable<FeatureFlagStatuses>;

@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Exceptions;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Exceptions;
 
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Exceptions;
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Serilog.Context;

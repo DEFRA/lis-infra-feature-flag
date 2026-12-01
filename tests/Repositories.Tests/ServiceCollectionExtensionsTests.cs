@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Repositories.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Repositories.Tests;
 
-using Lis.Infra.FeatureFlag.Database;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

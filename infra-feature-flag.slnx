@@ -5,6 +5,8 @@
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="stylecop.json" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="LICENSE" />
@@ -12,10 +14,10 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Api/Api.csproj" />
+    <Project Path="src/Database/Database.csproj" />
     <Project Path="src/Models/Models.csproj" />
     <Project Path="src/Repositories/Repositories.csproj" />
     <Project Path="src/Services/Services.csproj" />
-    <Project Path="src\Database\Database.csproj" />
   </Folder>
   <Folder Name="/src/config/">
     <File Path="src/Directory.Build.props" />

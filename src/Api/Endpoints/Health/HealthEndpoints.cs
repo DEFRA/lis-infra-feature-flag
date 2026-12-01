@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Endpoints.Health;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Health;
 
-using Lis.Infra.FeatureFlag.Api.MetaData;
-using Lis.Infra.FeatureFlag.Models.Responses.Health;
+using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Health;
 
 public static class HealthEndpoints
 {

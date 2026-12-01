@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.PostgreSQL.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.PostgreSQL.Tests;
 
-using Lis.Infra.FeatureFlag.Database.Domain;
-using Lis.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 using NSubstitute;
 
 public class PostgresDataSourceFactoryTests

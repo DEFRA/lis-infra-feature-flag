@@ -2,11 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services.Filters;
+namespace Defra.Livestock.Infra.FeatureFlag.Services.Filters;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
-using Lis.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 
 [ExcludeFromCodeCoverage]
 public static class FilterLibrary

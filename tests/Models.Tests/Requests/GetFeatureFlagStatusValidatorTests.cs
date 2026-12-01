@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Tests.Requests;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Tests.Requests;
 
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using FluentValidation.TestHelper;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 
 public class GetFeatureFlagStatusValidatorTests
 {

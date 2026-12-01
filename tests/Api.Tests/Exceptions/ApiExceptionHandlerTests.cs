@@ -2,12 +2,12 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Exceptions;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Exceptions;
 
 using System.Text.Json;
+using Defra.Livestock.Infra.FeatureFlag.Api.Exceptions;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Exceptions;
-using Lis.Infra.FeatureFlag.Api.Exceptions;
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NSubstitute;

@@ -2,11 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Tests;
 
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
 
 public class FeatureFlagContractTests
 {

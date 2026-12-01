@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Middleware;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Middleware;
 
 public partial class CorrelationIdValidationMiddleware
 {

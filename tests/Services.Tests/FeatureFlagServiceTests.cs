@@ -2,16 +2,16 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Services.Tests;
 
 using System.Linq.Expressions;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
 using FluentValidation;
 using FluentValidation.Results;
-using Lis.Infra.FeatureFlag.Database.Domain;
-using Lis.Infra.FeatureFlag.Database.Entities;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 

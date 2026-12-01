@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Responses.Health;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Responses.Health;
 
 public class HealthStatus
 {

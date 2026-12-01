@@ -2,11 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services.Models;
+namespace Defra.Livestock.Infra.FeatureFlag.Services.Models;
 
 using System.Diagnostics.CodeAnalysis;
-using Lis.Infra.FeatureFlag.Database.Entities;
-using Lis.Infra.FeatureFlag.Database.Extensions;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Extensions;
 
 [ExcludeFromCodeCoverage]
 public class FeatureGroupAndFlagStatuses

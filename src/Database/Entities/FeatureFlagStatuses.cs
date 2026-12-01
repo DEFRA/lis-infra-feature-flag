@@ -2,9 +2,9 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.Entities;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 
-using Lis.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
 
 public class FeatureFlagStatuses
 {

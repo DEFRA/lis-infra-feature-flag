@@ -1,11 +1,7 @@
-# LREG-<jira_story_id> PR Title
+## What
 
-## Summary
-_A description of the change applied. Testing done, screen shots, etc._ 
+- {bullet points of changes made}
 
-## Type of change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation
-- [ ] Refactor
-- [ ] Unit Test Coverage
+## Why
+
+- {bullet points of what the changes are for }

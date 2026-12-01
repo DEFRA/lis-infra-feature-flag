@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+namespace Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 
 using Microsoft.Extensions.Logging;
 

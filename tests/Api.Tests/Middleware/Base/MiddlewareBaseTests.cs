@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Middleware.Base;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Middleware.Base;
 
 using System.Text.Json;
-using Lis.Infra.FeatureFlag.Api.Middleware.Base;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Base;
 using Microsoft.AspNetCore.Http;
 
 public class MiddlewareBaseTests

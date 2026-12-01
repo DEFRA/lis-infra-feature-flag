@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.Domain;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.Domain;
 
 public enum ActivationType
 {

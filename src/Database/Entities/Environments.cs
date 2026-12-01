@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.Entities;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 
 public class Environments
 {

@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Filters;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Filters;
 
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags.Base;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags.Base;
 using Microsoft.AspNetCore.Http;
 
 public class RequestHeaderMappingFilter<T>

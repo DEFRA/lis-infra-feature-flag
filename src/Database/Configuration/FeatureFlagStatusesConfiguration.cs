@@ -2,9 +2,9 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.Configuration;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.Configuration;
 
-using Lis.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 public class FeatureFlagStatusesConfiguration : IEntityTypeConfiguration<FeatureFlagStatuses>

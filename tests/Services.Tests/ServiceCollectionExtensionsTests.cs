@@ -2,12 +2,12 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Services.Tests;
 
+using Defra.Livestock.Infra.FeatureFlag.Models;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Operations;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
-using Lis.Infra.FeatureFlag.Models;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

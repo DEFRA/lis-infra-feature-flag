@@ -2,12 +2,12 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Utils.Logging;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Utils.Logging;
 
 using System.Diagnostics.CodeAnalysis;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
+using Defra.Livestock.Infra.FeatureFlag.Api.Utils.Auditing;
 using Elastic.Serilog.Enrichers.Web;
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
-using Lis.Infra.FeatureFlag.Api.Utils.Auditing;
 using Serilog;
 
 public static class CdpLogging
