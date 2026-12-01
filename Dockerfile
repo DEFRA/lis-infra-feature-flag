@@ -20,13 +20,12 @@ COPY . .
 WORKDIR "/"
 
 FROM build AS publish
-RUN dotnet nuget add source http://host.docker.internal:5555/v3/index.json --allow-insecure-connections
 RUN dotnet publish src/Api -c Release -o /app/publish /p:UseAppHost=false
 
 ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 
 # Final production image
-FROM base AS final
+FROM base AS production
 WORKDIR /app
 COPY --from=publish /app/publish .
 EXPOSE 8085
