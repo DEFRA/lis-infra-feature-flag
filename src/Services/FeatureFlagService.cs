@@ -2,20 +2,20 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services;
+namespace Defra.Livestock.Infra.FeatureFlag.Services;
 
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Extensions;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Services.Filters;
+using Defra.Livestock.Infra.FeatureFlag.Services.Models;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Extensions;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Operations;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
 using FluentValidation;
-using Lis.Infra.FeatureFlag.Database.Entities;
-using Lis.Infra.FeatureFlag.Database.Extensions;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
-using Lis.Infra.FeatureFlag.Services.Filters;
-using Lis.Infra.FeatureFlag.Services.Models;
 using Microsoft.Extensions.Logging;
 
 public class FeatureFlagService : IFeatureFlagService
@@ -147,7 +147,8 @@ public class FeatureFlagService : IFeatureFlagService
             .Where(featureFlagStatus => featureFlagStatus != null)
             .Select(featureFlagStatus => new FeatureFlagStatus()
             {
-                FlagName = featureFlagStatus!.Flag!.Name, FlagEnabled = featureFlagStatus.IsFlagActive(),
+                FlagName = featureFlagStatus!.Flag!.Name,
+                FlagEnabled = featureFlagStatus.IsFlagActive(),
             })
             .ToList();
 

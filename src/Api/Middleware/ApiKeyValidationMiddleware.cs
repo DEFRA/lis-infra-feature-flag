@@ -2,11 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Middleware;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Middleware;
 
-using Lis.Infra.FeatureFlag.Api.MetaData;
-using Lis.Infra.FeatureFlag.Api.Middleware.Base;
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
+using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Base;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 

@@ -2,9 +2,9 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Middleware.Headers;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Middleware.Headers;
 
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 
 public class RequestHeaderNamesTests
 {

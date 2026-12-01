@@ -1,8 +1,8 @@
-﻿// <copyright file="ValidationFilter.cs" company="Defra">
+// <copyright file="ValidationFilter.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Filters;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Filters;
 
 using FluentValidation;
 using Microsoft.AspNetCore.Http;

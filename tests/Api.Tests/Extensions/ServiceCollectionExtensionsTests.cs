@@ -2,14 +2,14 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Extensions;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Extensions;
 
-using Lis.Infra.FeatureFlag.Api.Extensions;
-using Lis.Infra.FeatureFlag.Api.Middleware;
+using Defra.Livestock.Infra.FeatureFlag.Api.Extensions;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ServiceCollectionExtensions = Lis.Infra.FeatureFlag.Api.Extensions.ServiceCollectionExtensions;
+using ServiceCollectionExtensions = Defra.Livestock.Infra.FeatureFlag.Api.Extensions.ServiceCollectionExtensions;
 
 public class ServiceCollectionExtensionsTests
 {

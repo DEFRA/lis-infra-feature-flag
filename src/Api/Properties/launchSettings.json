@@ -1,6 +1,6 @@
 ﻿{
   "profiles": {
-    "LisInfraFeatureFlag": {
+    "Development": {
       "commandName": "Project",
       "dotnetRunMessages": false,
       "launchBrowser": false,

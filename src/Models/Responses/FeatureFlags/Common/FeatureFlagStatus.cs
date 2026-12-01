@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
 
 public class FeatureFlagStatus()
 {

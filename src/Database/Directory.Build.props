@@ -25,12 +25,6 @@
   <ItemGroup>
     <Using Include="Microsoft.EntityFrameworkCore"/>
     <Using Include="Microsoft.EntityFrameworkCore.Metadata.Builders" />
-    <Using Include="Lis.Infra.FeatureFlag.Database.Entities" />
+    <Using Include="Defra.Livestock.Infra.FeatureFlag.Database.Entities" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <CollectCoverage>true</CollectCoverage>
-    <Exclude>Postgres.Database.Migrations.*</Exclude>
-    <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
-  </PropertyGroup>
 </Project>

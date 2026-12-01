@@ -1,14 +1,14 @@
-﻿// <copyright file="PublicEndpoints.cs" company="Defra">
+// <copyright file="PublicEndpoints.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Endpoints.Public;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
 
 using System.Net.Mime;
-using Lis.Infra.FeatureFlag.Api.Filters;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
-using Lis.Infra.FeatureFlag.Services;
+using Defra.Livestock.Infra.FeatureFlag.Api.Filters;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Services;
 using Microsoft.AspNetCore.Mvc;
 
 public static class PublicEndpoints

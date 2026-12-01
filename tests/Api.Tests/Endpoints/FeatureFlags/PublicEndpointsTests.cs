@@ -2,14 +2,14 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Endpoints.FeatureFlags;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Endpoints.FeatureFlags;
 
 using System.Reflection;
-using Lis.Infra.FeatureFlag.Api.Endpoints.Public;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
-using Lis.Infra.FeatureFlag.Services;
+using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -34,7 +34,7 @@ public class PublicEndpointsTests
 
         var routePatterns = endpoints
             .Select(endpoint => endpoint.RoutePattern.RawText)
-            .OrderBy(pattern => pattern)
+            .OrderBy(pattern => pattern, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         endpoints.Count.ShouldBe(2);
@@ -101,7 +101,7 @@ public class PublicEndpointsTests
                 Features =
                 [
                     new FeatureFlagStatus() { FlagName = "new-ui-1", FlagEnabled = true },
-                    new FeatureFlagStatus() { FlagName = "new-ui-2", FlagEnabled = false }
+                    new FeatureFlagStatus() { FlagName = "new-ui-2", FlagEnabled = false },
                 ],
             });
 

@@ -1,10 +1,10 @@
-﻿// <copyright file="FeatureFlagGroupStatusResult.cs" company="Defra">
+// <copyright file="FeatureFlagGroupStatusResult.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
 
 public class FeatureFlagGroupStatusResult
 {

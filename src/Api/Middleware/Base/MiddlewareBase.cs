@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Middleware.Base;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Base;
 
 using System.Text.Json;
 
@@ -32,6 +32,6 @@ public abstract class MiddlewareBase : IMiddleware
             },
         };
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(payload));
+        await context.Response.WriteAsync(JsonSerializer.Serialize(payload), context.RequestAborted);
     }
 }

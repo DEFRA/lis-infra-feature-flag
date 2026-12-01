@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Middleware.Headers;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 
 public static class RequestHeaderNames
 {

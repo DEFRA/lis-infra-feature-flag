@@ -2,12 +2,12 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api.Tests.Middleware;
+namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Middleware;
 
-using Lis.Infra.FeatureFlag.Api.Extensions;
-using Lis.Infra.FeatureFlag.Api.MetaData;
-using Lis.Infra.FeatureFlag.Api.Middleware;
-using Lis.Infra.FeatureFlag.Api.Middleware.Headers;
+using Defra.Livestock.Infra.FeatureFlag.Api.Extensions;
+using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware;
+using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -105,6 +105,30 @@ public class ApiKeyValidationMiddlewareTests
 
         // Assert
         context.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_WithValidKey_CallsNext()
+    {
+        // Arrange
+        var middleware = new ApiKeyValidationMiddleware("test", logger);
+        var endpoint = Substitute.For<IEndpointFeature>();
+        endpoint.Endpoint = new Endpoint(null, new EndpointMetadataCollection(), "fake endpoint");
+        var context = new DefaultHttpContext();
+        context.Request.Headers[RequestHeaderNames.ApiKey] = "test";
+        context.Features.Set(endpoint);
+        var nextCalled = false;
+
+        // Act
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        // Assert
+        nextCalled.ShouldBeTrue();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
     }
 
     [Fact]

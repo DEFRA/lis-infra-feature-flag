@@ -1,11 +1,11 @@
-﻿// <copyright file="GetFeatureFlagStatusValidatorTests.cs" company="Defra">
+// <copyright file="GetFeatureFlagStatusValidatorTests.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Tests.Requests;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Tests.Requests;
 
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using FluentValidation.TestHelper;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 
 public class GetFeatureFlagStatusValidatorTests
 {
@@ -18,7 +18,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.ProductName = null;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.ProductName);
     }
@@ -30,7 +30,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.ProductName = string.Empty;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.ProductName);
     }
@@ -42,7 +42,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.ProductName = "   ";
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.ProductName);
     }
@@ -54,7 +54,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.ProductName = new string('a', 51);
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.ProductName);
     }
@@ -66,7 +66,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = null;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.EnvironmentName);
     }
@@ -78,7 +78,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = string.Empty;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.EnvironmentName);
     }
@@ -90,7 +90,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = "   ";
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.EnvironmentName);
     }
@@ -102,7 +102,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = new string('a', 11);
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.EnvironmentName);
     }
@@ -118,7 +118,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = environmentName;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldNotHaveAnyValidationErrors();
     }
@@ -134,7 +134,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.EnvironmentName = environmentName;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.EnvironmentName);
     }
@@ -146,7 +146,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.GroupName = string.Empty;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.GroupName);
     }
@@ -158,7 +158,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.GroupName = "   ";
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.GroupName);
     }
@@ -170,7 +170,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.GroupName = new string('a', 101);
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.GroupName);
     }
@@ -182,7 +182,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.FlagName = string.Empty;
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.FlagName);
     }
@@ -194,7 +194,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.FlagName = "   ";
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.FlagName);
     }
@@ -206,7 +206,7 @@ public class GetFeatureFlagStatusValidatorTests
 
         model.FlagName = new string('a', 101);
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.FlagName);
     }
@@ -216,7 +216,7 @@ public class GetFeatureFlagStatusValidatorTests
     {
         var model = CreateValidRequest();
 
-        var result = this.validator.TestValidate(model);
+        var result = validator.TestValidate(model);
 
         result.ShouldNotHaveAnyValidationErrors();
     }
@@ -224,6 +224,9 @@ public class GetFeatureFlagStatusValidatorTests
     private static GetFeatureFlagStatus CreateValidRequest() =>
         new GetFeatureFlagStatus()
         {
-            EnvironmentName = "prod", ProductName = "LIS", GroupName = "payments", FlagName = "flag-1",
+            EnvironmentName = "prod",
+            ProductName = "LIS",
+            GroupName = "payments",
+            FlagName = "flag-1",
         };
 }

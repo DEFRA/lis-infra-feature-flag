@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.Configuration;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.Configuration;
 
 public class ProductsConfiguration : IEntityTypeConfiguration<Products>
 {

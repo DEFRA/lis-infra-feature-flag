@@ -2,11 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Models.Tests;
 
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags;
-using Lis.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
 
 public class FeatureFlagContractTests
 {
@@ -15,7 +15,10 @@ public class FeatureFlagContractTests
     {
         var request = new GetFeatureFlagStatus
         {
-            GroupName = "Payments", FlagName = "NewUi", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            FlagName = "NewUi",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
 
         request.GroupName.ShouldBe("Payments");
@@ -39,7 +42,9 @@ public class FeatureFlagContractTests
     {
         var request = new GetFeatureFlagGroupStatus
         {
-            GroupName = "Payments", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
 
         request.GroupName.ShouldBe("Payments");
@@ -58,7 +63,7 @@ public class FeatureFlagContractTests
             Features =
             [
                 new FeatureFlagStatus() { FlagName = "flag-1", FlagEnabled = true, },
-                new FeatureFlagStatus() { FlagName = "flag-2", FlagEnabled = false, }
+                new FeatureFlagStatus() { FlagName = "flag-2", FlagEnabled = false, },
             ],
         };
 

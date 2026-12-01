@@ -1,8 +1,8 @@
-﻿// <copyright file="PostgresDbContext.cs" company="Defra">
+// <copyright file="PostgresDbContext.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database;
+namespace Defra.Livestock.Infra.FeatureFlag.Database;
 
 using System.Reflection;
 

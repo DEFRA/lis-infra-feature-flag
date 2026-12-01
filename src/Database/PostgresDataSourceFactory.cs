@@ -2,7 +2,7 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database;
+namespace Defra.Livestock.Infra.FeatureFlag.Database;
 
 using System.Diagnostics.CodeAnalysis;
 using Npgsql;
@@ -35,16 +35,9 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
                 return existingDataSource;
             }
 
-            NpgsqlDataSource dataSource;
-
-            if (config.UseIamAuthentication)
-            {
-                dataSource = CreateIamAuthDataSource(connectionIdentifier);
-            }
-            else
-            {
-                dataSource = CreateStandardDataSource(connectionIdentifier);
-            }
+            NpgsqlDataSource dataSource = config.UseIamAuthentication
+                ? CreateIamAuthDataSource(connectionIdentifier)
+                : CreateStandardDataSource(connectionIdentifier);
 
             dataSources[connectionIdentifier] = dataSource;
             return dataSource;
@@ -53,6 +46,25 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
         {
             @lock.Release();
         }
+    }
+
+    [ExcludeFromCodeCoverage]
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        foreach (var dataSource in dataSources.Values)
+        {
+            dataSource.Dispose();
+        }
+
+        dataSources.Clear();
+        @lock.Dispose();
+
+        disposed = true;
     }
 
     private NpgsqlDataSource CreateStandardDataSource(string connectionIdentifier)
@@ -105,31 +117,12 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
                 var token = await iamTokenGenerator!.GenerateAuthTokenAsync(
                     host,
                     config.Port,
-                    config.User!);
+                    config.User);
                 return token;
             },
             successRefreshInterval: TimeSpan.FromMinutes(10), // Refresh every 10 minutes
             failureRefreshInterval: TimeSpan.FromSeconds(30)); // Retry after 30 seconds on failure
 
         return builder.Build();
-    }
-
-    [ExcludeFromCodeCoverage]
-    public void Dispose()
-    {
-        if (disposed)
-        {
-            return;
-        }
-
-        foreach (var dataSource in dataSources.Values)
-        {
-            dataSource.Dispose();
-        }
-
-        dataSources.Clear();
-        @lock.Dispose();
-
-        disposed = true;
     }
 }

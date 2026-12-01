@@ -2,19 +2,19 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Api;
+namespace Defra.Livestock.Infra.FeatureFlag.Api;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Lis.Infra.FeatureFlag.Api.Endpoints.Health;
-using Lis.Infra.FeatureFlag.Api.Endpoints.Public;
-using Lis.Infra.FeatureFlag.Api.Exceptions;
-using Lis.Infra.FeatureFlag.Api.Extensions;
-using Lis.Infra.FeatureFlag.Api.Utils.Logging;
-using Lis.Infra.FeatureFlag.Database;
-using Lis.Infra.FeatureFlag.Models;
-using Lis.Infra.FeatureFlag.Repositories;
-using Lis.Infra.FeatureFlag.Services;
+using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Health;
+using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
+using Defra.Livestock.Infra.FeatureFlag.Api.Exceptions;
+using Defra.Livestock.Infra.FeatureFlag.Api.Extensions;
+using Defra.Livestock.Infra.FeatureFlag.Api.Utils.Logging;
+using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Models;
+using Defra.Livestock.Infra.FeatureFlag.Repositories;
+using Defra.Livestock.Infra.FeatureFlag.Services;
 using Serilog;
 
 [ExcludeFromCodeCoverage]

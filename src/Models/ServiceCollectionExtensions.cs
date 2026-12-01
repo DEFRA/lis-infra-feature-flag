@@ -1,11 +1,11 @@
-﻿// <copyright file="ServiceCollectionExtensions.cs" company="Defra">
+// <copyright file="ServiceCollectionExtensions.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Models;
+namespace Defra.Livestock.Infra.FeatureFlag.Models;
 
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using FluentValidation;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Microsoft.Extensions.DependencyInjection;
 
 public static class ServiceCollectionExtensions

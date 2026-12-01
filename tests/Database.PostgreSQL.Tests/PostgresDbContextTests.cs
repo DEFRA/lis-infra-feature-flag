@@ -2,9 +2,9 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.PostgreSQL.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.PostgreSQL.Tests;
 
-using Lis.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -26,28 +26,34 @@ public class PostgresDbContextTests
 
         var statusEntity = designTimeModel.FindEntityType(typeof(FeatureFlagStatuses));
         statusEntity.ShouldNotBeNull();
-        statusEntity!.GetTableName().ShouldBe("feature_flag_statuses");
+        statusEntity.GetTableName().ShouldBe("feature_flag_statuses");
         statusEntity.GetCheckConstraints().Count().ShouldBe(3);
-        statusEntity.FindProperty(nameof(FeatureFlagStatuses.UpdatedBy))!.GetColumnType().ShouldBe(ColumnTypes.Text);
-        statusEntity.FindProperty(nameof(FeatureFlagStatuses.UpdatedAt))!.GetColumnType().ShouldBe(ColumnTypes.DateTimeOffSet);
+        statusEntity
+            .FindProperty(nameof(FeatureFlagStatuses.UpdatedBy))!
+            .GetColumnType()
+            .ShouldBe(ColumnTypes.Text);
+        statusEntity
+            .FindProperty(nameof(FeatureFlagStatuses.UpdatedAt))!
+            .GetColumnType()
+            .ShouldBe(ColumnTypes.DateTimeOffSet);
         statusEntity.GetForeignKeys().Select(foreignKey => foreignKey.PrincipalEntityType.ClrType)
-            .OrderBy(type => type.Name)
+            .OrderBy(type => type.Name, StringComparer.OrdinalIgnoreCase)
             .ShouldBe([typeof(Environments), typeof(FeatureFlags), typeof(FeatureGroups), typeof(Products)]);
 
         var productEntity = designTimeModel.FindEntityType(typeof(Products));
         productEntity.ShouldNotBeNull();
-        productEntity!.GetTableName().ShouldBe("products");
+        productEntity.GetTableName().ShouldBe("products");
 
         var groupEntity = designTimeModel.FindEntityType(typeof(FeatureGroups));
         groupEntity.ShouldNotBeNull();
-        groupEntity!.GetTableName().ShouldBe("feature_groups");
+        groupEntity.GetTableName().ShouldBe("feature_groups");
         groupEntity.GetForeignKeys().Single().PrincipalEntityType.ClrType.ShouldBe(typeof(Products));
 
         var flagEntity = designTimeModel.FindEntityType(typeof(FeatureFlags));
         flagEntity.ShouldNotBeNull();
-        flagEntity!.GetTableName().ShouldBe("feature_flags");
+        flagEntity.GetTableName().ShouldBe("feature_flags");
         flagEntity.GetForeignKeys().Select(foreignKey => foreignKey.PrincipalEntityType.ClrType)
-            .OrderBy(type => type.Name)
+            .OrderBy(type => type.Name, StringComparer.OrdinalIgnoreCase)
             .ShouldBe([typeof(FeatureGroups), typeof(Products)]);
 
         designTimeModel.GetEntityTypes().Select(entity => entity.GetTableName())

@@ -3,7 +3,6 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"/>
-    <PackageReference Include="NBuilder" />
     <PackageReference Include="Npgsql"/>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Testcontainers.PostgreSql"/>

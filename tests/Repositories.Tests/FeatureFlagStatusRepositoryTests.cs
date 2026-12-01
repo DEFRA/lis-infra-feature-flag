@@ -2,12 +2,12 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Repositories.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Repositories.Tests;
 
-using Lis.Infra.FeatureFlag.Database;
-using Lis.Infra.FeatureFlag.Database.Domain;
-using Lis.Infra.FeatureFlag.Database.Entities;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -23,20 +23,32 @@ public class FeatureFlagStatusRepositoryTests
         {
             var paymentsGroup = new FeatureGroups
             {
-                Id = Guid.NewGuid(), Name = "Payments", Description = "Payments feature group", ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "Payments",
+                Description = "Payments feature group",
+                ProductId = productId,
             };
             var ordersGroup = new FeatureGroups
             {
-                Id = Guid.NewGuid(), Name = "Orders", Description = "Orders feature group", ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "Orders",
+                Description = "Orders feature group",
+                ProductId = productId,
             };
             var production = new Environments { Id = Guid.NewGuid(), Name = "Prod", };
             var newUiFlag = new FeatureFlags
             {
-                Id = Guid.NewGuid(), Name = "NewUi", GroupId = paymentsGroup.Id, ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "NewUi",
+                GroupId = paymentsGroup.Id,
+                ProductId = productId,
             };
             var otherFlag = new FeatureFlags
             {
-                Id = Guid.NewGuid(), Name = "AnotherFlag", GroupId = ordersGroup.Id, ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "AnotherFlag",
+                GroupId = ordersGroup.Id,
+                ProductId = productId,
             };
 
             await writeContext.AddRangeAsync(paymentsGroup, ordersGroup, production, newUiFlag, otherFlag);
@@ -77,11 +89,10 @@ public class FeatureFlagStatusRepositoryTests
             await writeContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        await using var context = new PostgresDbContext(CreateOptions<PostgresDbContext>(databaseName));
         await using var readOnlyContext =
             new ReadOnlyPostgresDbContext(CreateOptions<ReadOnlyPostgresDbContext>(databaseName));
         var logger = Substitute.For<ILogger<FeatureFlagStatusRepository>>();
-        var sut = new FeatureFlagStatusRepository(context, readOnlyContext, logger);
+        var sut = new FeatureFlagStatusRepository(readOnlyContext, logger);
 
         var result = await sut.GetList(x => x.Group.Name == "Payments", TestContext.Current.CancellationToken);
 

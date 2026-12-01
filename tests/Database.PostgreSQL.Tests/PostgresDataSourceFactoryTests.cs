@@ -2,10 +2,11 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Database.PostgreSQL.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Database.PostgreSQL.Tests;
 
-using Lis.Infra.FeatureFlag.Database.Domain;
-using Lis.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Npgsql;
 using NSubstitute;
 
 public class PostgresDataSourceFactoryTests
@@ -99,6 +100,45 @@ public class PostgresDataSourceFactoryTests
     }
 
     [Fact]
+    public void CreateDataSource_ShouldUseReadOnlyHost_ForReadOnlyIamConnection()
+    {
+        using var sut = new PostgresDataSourceFactory(CreateIamConfiguration(), Substitute.For<IPostgresIamTokenGeneratorService>());
+
+        var dataSource = sut.CreateDataSource("ReadOnly");
+
+        new NpgsqlConnectionStringBuilder(dataSource.ConnectionString).Host.ShouldBe("reader.example.com");
+    }
+
+    [Fact]
+    public void CreateDataSource_ShouldThrow_WhenIamIdentifierIsUnknown()
+    {
+        using var sut = new PostgresDataSourceFactory(CreateIamConfiguration(), Substitute.For<IPostgresIamTokenGeneratorService>());
+
+        var exception = Should.Throw<ArgumentException>(() => sut.CreateDataSource("Other"));
+
+        exception.Message.ShouldContain("Unknown connection identifier");
+    }
+
+    [Fact]
+    public async Task CreateDataSource_ShouldRequestIamTokenForHostPortAndUser_WhenPasswordIsNeeded()
+    {
+        var tokenGenerator = Substitute.For<IPostgresIamTokenGeneratorService>();
+        var tokenRequested = new TaskCompletionSource();
+        tokenGenerator.GenerateAuthTokenAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>())
+            .Returns(_ =>
+            {
+                tokenRequested.TrySetResult();
+                return "iam-token";
+            });
+        using var sut = new PostgresDataSourceFactory(CreateIamConfiguration(), tokenGenerator);
+
+        sut.CreateDataSource("Default");
+
+        await tokenRequested.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        await tokenGenerator.Received().GenerateAuthTokenAsync("writer.example.com", 5432, "app-user");
+    }
+
+    [Fact]
     public async Task PostgresIamTokenGeneratorService_ShouldGenerateToken()
     {
         var sut = new PostgresIamTokenGeneratorService(
@@ -177,4 +217,15 @@ public class PostgresDataSourceFactoryTests
         status.Flag.ShouldBeSameAs(flag);
         status.Environment.ShouldBeSameAs(environment);
     }
+
+    private static PostgresConfiguration CreateIamConfiguration() =>
+        new()
+        {
+            UseIamAuthentication = true,
+            DefaultHost = "writer.example.com",
+            ReadOnlyHost = "reader.example.com",
+            Port = 5432,
+            Name = "feature_flags",
+            User = "app-user",
+        };
 }

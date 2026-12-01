@@ -1,9 +1,9 @@
-# Managed by lis-github-monitor from config/dependabot/node.yml in DEFRA/lis-github-monitor.
+# Managed by lis-github-monitor from config/dependabot/net.yml in DEFRA/lis-github-monitor.
 # Edit the template there; changes here are overwritten.
 version: 2
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
@@ -11,41 +11,23 @@ updates:
       time: '10:30'
       timezone: Europe/London
     commit-message:
-      prefix: 'LREG-XXX:'
-    versioning-strategy: increase
-    allow:
-      - dependency-type: direct
+      prefix: 'BOT:'
     cooldown:
       default-days: 3
       # Our own packages are released and consumed the same day.
       exclude:
-        - '@defra/lis-*'
+        - Defra.Lis.*
+        - Defra.Livestock.*
     groups:
-      # One pull request for every @defra/lis-* bump, whatever the size.
-      lis:
+      test:
         patterns:
-          - '@defra/lis-*'
-      # One pull request for every other patch and minor bump.
-      dependencies:
-        exclude-patterns:
-          - '@defra/lis-*'
-        update-types:
-          - minor
-          - patch
-      # Major bumps of a family arrive together; other majors come singly.
-      vitest-major:
-        patterns:
-          - vitest
-          - '@vitest/*'
-        update-types:
-          - major
-      eslint-major:
-        patterns:
-          - eslint
-          - eslint-*
-          - '@eslint/*'
-        update-types:
-          - major
+          - xunit*
+          - Microsoft.NET.Test.Sdk
+          - coverlet.*
+          - Moq
+          - NSubstitute
+          - Shouldly
+          - Testcontainers*
 
   - package-ecosystem: github-actions
     directory: /
@@ -55,7 +37,7 @@ updates:
       time: '10:30'
       timezone: Europe/London
     commit-message:
-      prefix: 'LREG-XXX:'
+      prefix: 'BOT:'
     cooldown:
       default-days: 3
       # Our own workflows are released and consumed the same day.

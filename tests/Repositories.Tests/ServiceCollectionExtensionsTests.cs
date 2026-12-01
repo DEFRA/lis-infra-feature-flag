@@ -2,10 +2,10 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Repositories.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Repositories.Tests;
 
-using Lis.Infra.FeatureFlag.Database;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,7 +31,6 @@ public class ServiceCollectionExtensionsTests
                 {
                     ConnectionString = "Host=localhost;Database=feature_flags;Username=test;Password=test",
                 }));
-        services.AddDbContext<PostgresDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
         services.AddDbContext<ReadOnlyPostgresDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         var returnedServices = services.AddRepositories(configuration);

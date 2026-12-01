@@ -1,11 +1,12 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
- 
+
   <PropertyGroup>
     <IsPackable>False</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Test projects are MTP executables (Microsoft.NET.Test.Sdk set this before). -->
+    <OutputType>Exe</OutputType>
     <NoWarn>$(NoWarn);NU1608</NoWarn>
-    <ExcludeByFile>$(ExcludeByFile),**/obj/**/*.cs</ExcludeByFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,25 +14,14 @@
     <Using Include="Xunit.v3" />
     <Using Include="Shouldly" />
   </ItemGroup>
-  
+
+  <!-- Tests run on Microsoft.Testing.Platform only (global.json); no VSTest or coverlet. The two extensions provide the
+       coverage and trx report options that lis-github-actions' sonar-dotnet passes to dotnet test. -->
   <ItemGroup>
-    <PackageReference Include="coverlet.collector">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="coverlet.msbuild">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <!-- Tests run on Microsoft.Testing.Platform (global.json). These two provide the coverage and trx options that
-         lis-github-actions' sonar-dotnet passes to dotnet test. -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Shouldly" />
-    <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 </Project>

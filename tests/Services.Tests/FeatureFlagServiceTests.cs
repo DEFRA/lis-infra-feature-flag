@@ -2,16 +2,16 @@
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
-namespace Lis.Infra.FeatureFlag.Services.Tests;
+namespace Defra.Livestock.Infra.FeatureFlag.Services.Tests;
 
 using System.Linq.Expressions;
+using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
+using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
+using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
 using FluentValidation;
 using FluentValidation.Results;
-using Lis.Infra.FeatureFlag.Database.Domain;
-using Lis.Infra.FeatureFlag.Database.Entities;
-using Lis.Infra.FeatureFlag.Models.Requests.FeatureFlags;
-using Lis.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 
@@ -182,11 +182,153 @@ public class FeatureFlagServiceTests
         result.Features[4].FlagEnabled.ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task GetFeatureFlagGroupStatus_ShouldUseEnvironmentAgnosticStatuses_WhenNoEnvironmentSpecificGroupStatus()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: null, manualEnabled: true),
+            CreateStatus(flagName: "agnostic-on", environmentName: null, manualEnabled: true),
+            CreateStatus(flagName: "agnostic-off", environmentName: null, manualEnabled: false));
+
+        var result = await sut.GetFeatureFlagGroupStatus(
+            CreateGetFeatureFlagGroupStatusRequest(),
+            TestContext.Current.CancellationToken);
+
+        result.Success.ShouldBeTrue();
+        result.GroupEnabled.ShouldBeTrue();
+        result.Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe(
+        [
+            ("agnostic-off", false),
+            ("agnostic-on", true),
+        ]);
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagStatus_ShouldFallBackToEnvironmentAgnosticFlag_WhenNoEnvironmentSpecificFlagStatus()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: null, manualEnabled: true),
+            CreateStatus(flagName: "NewUi", environmentName: null, manualEnabled: true));
+
+        var result =
+            await sut.GetFeatureFlagStatus(CreateGetFeatureFlagStatusRequest(), TestContext.Current.CancellationToken);
+
+        result.FlagEnabled.ShouldBeTrue();
+        result.Success.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagStatus_ShouldPreferEnvironmentSpecificFlag_OverEnvironmentAgnosticFlag()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: null, manualEnabled: true),
+            CreateStatus(flagName: "NewUi", environmentName: "Prod", manualEnabled: false),
+            CreateStatus(flagName: "NewUi", environmentName: null, manualEnabled: true));
+
+        var result =
+            await sut.GetFeatureFlagStatus(CreateGetFeatureFlagStatusRequest(), TestContext.Current.CancellationToken);
+
+        result.FlagEnabled.ShouldBeFalse();
+        result.Success.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagStatus_ShouldReturnDisabled_WhenEnvironmentAgnosticGroupStatusIsInactive()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: null, manualEnabled: false),
+            CreateStatus(flagName: "NewUi", environmentName: null, manualEnabled: true));
+
+        var result =
+            await sut.GetFeatureFlagStatus(CreateGetFeatureFlagStatusRequest(), TestContext.Current.CancellationToken);
+
+        result.FlagEnabled.ShouldBeFalse();
+        result.Success.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagGroupStatus_ShouldListFlagsOnlySetForOtherEnvironments_AsDisabled()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: "prod-flag", environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: "dev-only-flag", environmentName: "Dev", manualEnabled: true));
+
+        var result = await sut.GetFeatureFlagGroupStatus(
+            CreateGetFeatureFlagGroupStatusRequest(),
+            TestContext.Current.CancellationToken);
+
+        result.Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe(
+        [
+            ("dev-only-flag", false),
+            ("prod-flag", true),
+        ]);
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagGroupStatus_ShouldReturnUnsuccessful_WhenGroupHasNoStatuses()
+    {
+        ReturnStatuses();
+
+        var result = await sut.GetFeatureFlagGroupStatus(
+            CreateGetFeatureFlagGroupStatusRequest(),
+            TestContext.Current.CancellationToken);
+
+        result.GroupName.ShouldBe("Payments");
+        result.GroupEnabled.ShouldBeFalse();
+        result.Success.ShouldBeFalse();
+        result.Features.ShouldBeEmpty();
+    }
+
+    private static FeatureFlagStatuses CreateStatus(string? flagName, string? environmentName, bool manualEnabled)
+    {
+        var product = new Products { Name = "LIS", Id = new Guid("747a5015-cfcd-4a89-be29-4e69406511a7") };
+        var group = new FeatureGroups
+        {
+            Name = "Payments",
+            Product = product,
+            ProductId = product.Id,
+            Id = new Guid("eb98d0af-b33a-408a-a586-c789b86f61f4"),
+        };
+        var environment = environmentName is null
+            ? null
+            : new Environments { Name = environmentName, Id = EnvironmentId(environmentName) };
+
+        return new FeatureFlagStatuses
+        {
+            ActivationType = ActivationType.Manual,
+            ManualEnabled = manualEnabled,
+            Group = group,
+            GroupId = group.Id,
+            Flag = flagName is null
+                ? null
+                : new FeatureFlags { Name = flagName, Group = group, GroupId = group.Id, Product = product, ProductId = product.Id },
+            Environment = environment,
+            EnvironmentId = environment?.Id,
+            Product = product,
+            ProductId = product.Id,
+            UpdatedAt = DateTime.UtcNow,
+            UpdatedBy = "tester",
+        };
+    }
+
+    private static Guid EnvironmentId(string environmentName) => environmentName switch
+    {
+        "Prod" => new Guid("6a7cd310-0f9a-47ee-8692-69b7edbd5814"),
+        _ => new Guid("429e63ac-4046-472c-8a47-5ae29a8d1024"),
+    };
+
     private static GetFeatureFlagStatus CreateGetFeatureFlagStatusRequest()
     {
         return new GetFeatureFlagStatus
         {
-            GroupName = "Payments", FlagName = "NewUi", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            FlagName = "NewUi",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
     }
 
@@ -194,7 +336,9 @@ public class FeatureFlagServiceTests
     {
         return new GetFeatureFlagGroupStatus()
         {
-            GroupName = "Payments", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
     }
 
@@ -273,4 +417,8 @@ public class FeatureFlagServiceTests
             UpdatedBy = "tester",
         };
     }
+
+    private void ReturnStatuses(params FeatureFlagStatuses[] statuses) =>
+        repository.GetList(Arg.Any<Expression<Func<FeatureFlagStatuses, bool>>>(), Arg.Any<CancellationToken>())
+            .Returns([.. statuses]);
 }
