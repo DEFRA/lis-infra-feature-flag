@@ -1,4 +1,4 @@
-﻿// <copyright file="PostgresDbContext.cs" company="Defra">
+// <copyright file="PostgresDbContext.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 

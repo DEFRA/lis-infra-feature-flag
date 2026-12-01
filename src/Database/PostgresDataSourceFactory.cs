@@ -35,9 +35,7 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
                 return existingDataSource;
             }
 
-            NpgsqlDataSource dataSource;
-
-            dataSource = config.UseIamAuthentication
+            NpgsqlDataSource dataSource = config.UseIamAuthentication
                 ? CreateIamAuthDataSource(connectionIdentifier)
                 : CreateStandardDataSource(connectionIdentifier);
 
@@ -48,6 +46,25 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
         {
             @lock.Release();
         }
+    }
+
+    [ExcludeFromCodeCoverage]
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        foreach (var dataSource in dataSources.Values)
+        {
+            dataSource.Dispose();
+        }
+
+        dataSources.Clear();
+        @lock.Dispose();
+
+        disposed = true;
     }
 
     private NpgsqlDataSource CreateStandardDataSource(string connectionIdentifier)
@@ -97,7 +114,7 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
         builder.UsePeriodicPasswordProvider(
             passwordProvider: async (_, ct) =>
             {
-                var token = await iamTokenGenerator.GenerateAuthTokenAsync(
+                var token = await iamTokenGenerator!.GenerateAuthTokenAsync(
                     host,
                     config.Port,
                     config.User);
@@ -107,24 +124,5 @@ public sealed class PostgresDataSourceFactory(PostgresConfiguration config, IPos
             failureRefreshInterval: TimeSpan.FromSeconds(30)); // Retry after 30 seconds on failure
 
         return builder.Build();
-    }
-
-    [ExcludeFromCodeCoverage]
-    public void Dispose()
-    {
-        if (disposed)
-        {
-            return;
-        }
-
-        foreach (var dataSource in dataSources.Values)
-        {
-            dataSource.Dispose();
-        }
-
-        dataSources.Clear();
-        @lock.Dispose();
-
-        disposed = true;
     }
 }

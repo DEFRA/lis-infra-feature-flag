@@ -108,6 +108,30 @@ public class ApiKeyValidationMiddlewareTests
     }
 
     [Fact]
+    public async Task InvokeAsync_WithValidKey_CallsNext()
+    {
+        // Arrange
+        var middleware = new ApiKeyValidationMiddleware("test", logger);
+        var endpoint = Substitute.For<IEndpointFeature>();
+        endpoint.Endpoint = new Endpoint(null, new EndpointMetadataCollection(), "fake endpoint");
+        var context = new DefaultHttpContext();
+        context.Request.Headers[RequestHeaderNames.ApiKey] = "test";
+        context.Features.Set(endpoint);
+        var nextCalled = false;
+
+        // Act
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        // Assert
+        nextCalled.ShouldBeTrue();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+    }
+
+    [Fact]
     public async Task InvokeAsync_WhenExceptionThrown_LogsErrorAndReThrows()
     {
         // Arrange

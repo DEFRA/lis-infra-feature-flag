@@ -15,7 +15,10 @@ public class FeatureFlagContractTests
     {
         var request = new GetFeatureFlagStatus
         {
-            GroupName = "Payments", FlagName = "NewUi", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            FlagName = "NewUi",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
 
         request.GroupName.ShouldBe("Payments");
@@ -39,7 +42,9 @@ public class FeatureFlagContractTests
     {
         var request = new GetFeatureFlagGroupStatus
         {
-            GroupName = "Payments", EnvironmentName = "Prod", ProductName = "LIS",
+            GroupName = "Payments",
+            EnvironmentName = "Prod",
+            ProductName = "LIS",
         };
 
         request.GroupName.ShouldBe("Payments");

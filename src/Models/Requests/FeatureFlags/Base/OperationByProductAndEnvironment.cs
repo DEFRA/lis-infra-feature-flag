@@ -1,4 +1,4 @@
-﻿// <copyright file="OperationByProductAndEnvironment.cs" company="Defra">
+// <copyright file="OperationByProductAndEnvironment.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 

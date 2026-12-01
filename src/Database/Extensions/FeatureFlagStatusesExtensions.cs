@@ -25,12 +25,12 @@ public static class FeatureFlagStatusesExtensions
                     return featureFlagStatus.ManualEnabled ?? false;
 
                 case ActivationType.Scheduled:
-                {
-                    var expireAt = featureFlagStatus.ExpireAt ?? DateTime.MaxValue.ToUniversalTime();
-                    var activateAfter = featureFlagStatus.ActivateAfter ?? DateTime.MinValue.ToUniversalTime();
+                    {
+                        var expireAt = featureFlagStatus.ExpireAt ?? DateTime.MaxValue.ToUniversalTime();
+                        var activateAfter = featureFlagStatus.ActivateAfter ?? DateTime.MinValue.ToUniversalTime();
 
-                    return currentDateTime >= activateAfter && currentDateTime < expireAt;
-                }
+                        return currentDateTime >= activateAfter && currentDateTime < expireAt;
+                    }
 
                 default:
                     return false;

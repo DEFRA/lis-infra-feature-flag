@@ -1,4 +1,4 @@
-﻿// <copyright file="OpenApiMetadata.cs" company="Defra">
+// <copyright file="OpenApiMetadata.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 

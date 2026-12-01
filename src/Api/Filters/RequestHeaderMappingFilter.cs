@@ -1,4 +1,4 @@
-﻿// <copyright file="RequestHeaderMappingFilter.cs" company="Defra">
+// <copyright file="RequestHeaderMappingFilter.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 

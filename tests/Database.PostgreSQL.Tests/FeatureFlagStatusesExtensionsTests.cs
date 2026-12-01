@@ -11,6 +11,20 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Extensions;
 public class FeatureFlagStatusesExtensionsTests
 {
     [Fact]
+    public void IsFlagActive_ShouldReturnFalse_WhenActivationTypeIsUnknown()
+    {
+        var status = new FeatureFlagStatuses
+        {
+            ActivationType = (ActivationType)999,
+            ManualEnabled = true,
+            UpdatedBy = "tester",
+            Group = new FeatureGroups(),
+        };
+
+        status.IsFlagActive().ShouldBeFalse();
+    }
+
+    [Fact]
     public void IsFlagActive_ShouldReturnFalse_WhenStatusIsNull()
     {
         FeatureFlagStatuses? status = null;

@@ -29,11 +29,11 @@ public class PostgresDbContextTests
         statusEntity.GetTableName().ShouldBe("feature_flag_statuses");
         statusEntity.GetCheckConstraints().Count().ShouldBe(3);
         statusEntity
-            .FindProperty(nameof(FeatureFlagStatuses.UpdatedBy))
+            .FindProperty(nameof(FeatureFlagStatuses.UpdatedBy))!
             .GetColumnType()
             .ShouldBe(ColumnTypes.Text);
         statusEntity
-            .FindProperty(nameof(FeatureFlagStatuses.UpdatedAt))
+            .FindProperty(nameof(FeatureFlagStatuses.UpdatedAt))!
             .GetColumnType()
             .ShouldBe(ColumnTypes.DateTimeOffSet);
         statusEntity.GetForeignKeys().Select(foreignKey => foreignKey.PrincipalEntityType.ClrType)

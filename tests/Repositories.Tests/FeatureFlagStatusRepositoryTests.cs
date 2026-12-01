@@ -23,20 +23,32 @@ public class FeatureFlagStatusRepositoryTests
         {
             var paymentsGroup = new FeatureGroups
             {
-                Id = Guid.NewGuid(), Name = "Payments", Description = "Payments feature group", ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "Payments",
+                Description = "Payments feature group",
+                ProductId = productId,
             };
             var ordersGroup = new FeatureGroups
             {
-                Id = Guid.NewGuid(), Name = "Orders", Description = "Orders feature group", ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "Orders",
+                Description = "Orders feature group",
+                ProductId = productId,
             };
             var production = new Environments { Id = Guid.NewGuid(), Name = "Prod", };
             var newUiFlag = new FeatureFlags
             {
-                Id = Guid.NewGuid(), Name = "NewUi", GroupId = paymentsGroup.Id, ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "NewUi",
+                GroupId = paymentsGroup.Id,
+                ProductId = productId,
             };
             var otherFlag = new FeatureFlags
             {
-                Id = Guid.NewGuid(), Name = "AnotherFlag", GroupId = ordersGroup.Id, ProductId = productId,
+                Id = Guid.NewGuid(),
+                Name = "AnotherFlag",
+                GroupId = ordersGroup.Id,
+                ProductId = productId,
             };
 
             await writeContext.AddRangeAsync(paymentsGroup, ordersGroup, production, newUiFlag, otherFlag);

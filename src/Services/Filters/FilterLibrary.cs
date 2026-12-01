@@ -1,14 +1,12 @@
-﻿// <copyright file="FilterLibrary.cs" company="Defra">
+// <copyright file="FilterLibrary.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
 namespace Defra.Livestock.Infra.FeatureFlag.Services.Filters;
 
-using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 
-[ExcludeFromCodeCoverage]
 public static class FilterLibrary
 {
     public static class Data

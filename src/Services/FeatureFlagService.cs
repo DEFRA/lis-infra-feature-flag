@@ -147,7 +147,8 @@ public class FeatureFlagService : IFeatureFlagService
             .Where(featureFlagStatus => featureFlagStatus != null)
             .Select(featureFlagStatus => new FeatureFlagStatus()
             {
-                FlagName = featureFlagStatus!.Flag!.Name, FlagEnabled = featureFlagStatus.IsFlagActive(),
+                FlagName = featureFlagStatus!.Flag!.Name,
+                FlagEnabled = featureFlagStatus.IsFlagActive(),
             })
             .ToList();
 

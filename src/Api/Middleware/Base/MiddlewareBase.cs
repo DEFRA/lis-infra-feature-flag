@@ -32,6 +32,6 @@ public abstract class MiddlewareBase : IMiddleware
             },
         };
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(payload));
+        await context.Response.WriteAsync(JsonSerializer.Serialize(payload), context.RequestAborted);
     }
 }
