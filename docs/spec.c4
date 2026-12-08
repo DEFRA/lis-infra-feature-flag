@@ -1,0 +1,53 @@
+﻿specification {
+  element actor {
+    style {
+      shape person
+      color slate
+    }
+  }
+
+  element hub {
+    style {
+      color sky
+      border dashed
+      opacity 15%
+    }
+  }
+
+  element app {
+    style {
+      color primary
+    }
+  }
+
+  element sdk {
+    style {
+      color amber
+    }
+  }
+
+  element database {
+    style {
+      shape storage
+      color indigo
+    }
+  }
+
+  element external {
+    style {
+      color gray
+    }
+  }
+
+  // Runtime call between systems
+  relationship calls {
+    line solid
+    color slate
+  }
+
+  // Code-level dependency on an SDK package, not a runtime call
+  relationship uses {
+    line dotted
+    color amber
+  }
+}

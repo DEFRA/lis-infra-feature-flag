@@ -1,0 +1,110 @@
+﻿model {
+  externalUser = actor 'External User' {
+    style {
+      color red
+    }
+  }
+  supportUser = actor 'Support User'
+
+  lis = app 'Livestock Information Service' {
+    frontOffice = hub 'Front Office Hub' {
+      apps = app 'lis-apps-*' {
+        technology 'Node.js'
+        icon tech:nodejs-icon
+      }
+    }
+
+    backOffice = hub 'Back Office Hub' {
+      apps = app 'lis-apps-*' {
+        technology 'Node.js'
+        icon tech:nodejs-icon
+      }
+    }
+
+    be4fe = app 'lis-be4fe-*' {
+      technology '.NET'
+      icon tech:dotnet
+    }
+
+    api = app 'lis-api-*' {
+      technology '.NET'
+      icon tech:dotnet
+    }
+
+    nodeSdk = sdk 'node sdk' {
+      technology 'Node.js'
+      icon tech:nodejs-icon
+    }
+
+    dotnetSdk = sdk '.net sdk' {
+      technology '.NET'
+      icon tech:dotnet
+    }
+
+    featureFlagApi = app 'Feature Flag Api' {
+      technology 'lis-infra-feature-flag'
+      icon tech:dotnet
+      style {
+        color green
+      }
+    }
+
+    featureFlagDb = database 'PostgreSQL' {
+      icon tech:postgresql
+      link ./schema.md 'Database schema'
+    }
+  }
+
+  defra = external 'DEFRA Internal Systems'
+
+  externalUser -[calls]-> lis.frontOffice.apps
+  supportUser -[calls]-> lis.backOffice.apps
+
+  lis.frontOffice.apps -[calls]-> lis.be4fe
+  lis.backOffice.apps -[calls]-> lis.be4fe
+  lis.be4fe -[calls]-> lis.api
+  lis.api -[calls]-> defra
+
+  lis.frontOffice.apps -[uses]-> lis.nodeSdk 'uses'
+  lis.backOffice.apps -[uses]-> lis.nodeSdk 'uses'
+  lis.be4fe -[uses]-> lis.dotnetSdk 'uses'
+  lis.api -[uses]-> lis.dotnetSdk 'uses'
+
+  lis.nodeSdk -[calls]-> lis.featureFlagApi 'Runtime API calls'
+  lis.dotnetSdk -[calls]-> lis.featureFlagApi 'Runtime API calls'
+  lis.featureFlagApi -[calls]-> lis.featureFlagDb
+}
+
+views {
+  view index {
+    title 'Overall Service Design'
+
+    group 'CDP public' {
+      color sky
+      opacity 5%
+      include
+        externalUser,
+        supportUser,
+        lis.frontOffice,
+        lis.frontOffice.apps,
+        lis.backOffice,
+        lis.backOffice.apps,
+        lis.nodeSdk
+    }
+
+    group 'CDP protected' {
+      color indigo
+      opacity 5%
+      include
+        lis.be4fe,
+        lis.api,
+        lis.dotnetSdk,
+        lis.featureFlagApi,
+        lis.featureFlagDb
+    }
+
+    include defra
+
+    autoLayout LeftRight
+  }
+}

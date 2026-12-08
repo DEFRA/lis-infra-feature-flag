@@ -1,0 +1,12 @@
+{
+  "name": "lis-infra-feature-flag-docs",
+  "private": true,
+  "scripts": {
+    "start": "likec4 serve .",
+    "build": "likec4 build . --output dist",
+    "validate": "likec4 validate ."
+  },
+  "devDependencies": {
+    "likec4": "^1.53.0"
+  }
+}
