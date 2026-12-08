@@ -38,11 +38,15 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 
 ### Endpoints
 
-Paths under `/evaluate` need the `x-api-key`, `x-cdp-request-id`, `product-name` and `environment-name` headers.
+`/` and `/health` are anonymous. `/evaluate` and `/product` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /` | Service root with discoverable operations |
 | `GET /health` | Health check |
+| `GET /product` | Lists all products |
+| `GET /product/{productId}` | Gets a product by id |
+| `GET /evaluate` | Status of every flag in every group (all records) |
 | `GET /evaluate/{groupName}` | Status of every flag in the group for the product and environment |
 | `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product and environment |
 

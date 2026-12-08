@@ -44,6 +44,30 @@ public class FeatureFlagServiceTests
     }
 
     [Fact]
+    public async Task GetAll_ShouldReturnGroupedFeatureFlagStatuses()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true, groupName: "Payments"),
+            CreateStatus(flagName: "payments-flag", environmentName: "Prod", manualEnabled: true, groupName: "Payments"),
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true, groupName: "Notifications"),
+            CreateStatus(flagName: "notifications-flag", environmentName: "Prod", manualEnabled: false, groupName: "Notifications"));
+
+        var result = await sut.GetAll(TestContext.Current.CancellationToken);
+
+        result.Count.ShouldBe(2);
+
+        result[0].GroupName.ShouldBe("Notifications");
+        result[0].GroupEnabled.ShouldBeTrue();
+        result[0].Success.ShouldBeTrue();
+        result[0].Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe([("notifications-flag", false)]);
+
+        result[1].GroupName.ShouldBe("Payments");
+        result[1].GroupEnabled.ShouldBeTrue();
+        result[1].Success.ShouldBeTrue();
+        result[1].Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe([("payments-flag", true)]);
+    }
+
+    [Fact]
     public async Task GetFeatureFlagStatus_ShouldReturnDisabled_WhenGroupIsInactive()
     {
         repository.GetList(Arg.Any<Expression<Func<FeatureFlagStatuses, bool>>>(), Arg.Any<CancellationToken>())
@@ -283,15 +307,21 @@ public class FeatureFlagServiceTests
         result.Features.ShouldBeEmpty();
     }
 
-    private static FeatureFlagStatuses CreateStatus(string? flagName, string? environmentName, bool manualEnabled)
+    private static FeatureFlagStatuses CreateStatus(
+        string? flagName,
+        string? environmentName,
+        bool manualEnabled,
+        string groupName = "Payments")
     {
         var product = new Products { Name = "LIS", Id = new Guid("747a5015-cfcd-4a89-be29-4e69406511a7") };
         var group = new FeatureGroups
         {
-            Name = "Payments",
+            Name = groupName,
             Product = product,
             ProductId = product.Id,
-            Id = new Guid("eb98d0af-b33a-408a-a586-c789b86f61f4"),
+            Id = groupName == "Payments"
+                ? new Guid("eb98d0af-b33a-408a-a586-c789b86f61f4")
+                : new Guid("01b8a58d-0920-43eb-abf2-e5fd675f692f"),
         };
         var environment = environmentName is null
             ? null

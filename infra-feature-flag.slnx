@@ -12,6 +12,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="../lis-sdk-nuget-storage/src/Postgres/Postgres.csproj" />
     <Project Path="src/Api/Api.csproj" />
     <Project Path="src/Database/Database.csproj" />
     <Project Path="src/Models/Models.csproj" />

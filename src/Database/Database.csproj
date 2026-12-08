@@ -1,1 +1,5 @@
-﻿<Project Sdk="Microsoft.NET.Sdk" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\lis-sdk-nuget-storage\src\Postgres\Postgres.csproj" />
+  </ItemGroup>
+</Project>

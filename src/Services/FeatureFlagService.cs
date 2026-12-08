@@ -9,7 +9,9 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Extensions;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Products;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
 using Defra.Livestock.Infra.FeatureFlag.Services.Filters;
 using Defra.Livestock.Infra.FeatureFlag.Services.Models;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Extensions;
@@ -21,18 +23,21 @@ using Microsoft.Extensions.Logging;
 public class FeatureFlagService : IFeatureFlagService
 {
     private readonly IFeatureFlagStatusRepository featureFlagStatusRepository;
+    private readonly IProductRepository productRepository;
     private readonly IRepoStrategyFactory<FeatureFlagService> strategyFactory;
     private readonly IValidator<GetFeatureFlagGroupStatus> getFeatureFlagGroupStatusValidator;
     private readonly IValidator<GetFeatureFlagStatus> getFeatureFlagStatusValidator;
 
     public FeatureFlagService(
         IFeatureFlagStatusRepository featureFlagStatusRepository,
+        IProductRepository productRepository,
         IRepoStrategyFactory<FeatureFlagService> strategyFactory,
         IValidator<GetFeatureFlagGroupStatus> getFeatureFlagGroupStatusValidator,
         IValidator<GetFeatureFlagStatus> getFeatureFlagStatusValidator,
         ILogger<FeatureFlagService> logger)
     {
         this.featureFlagStatusRepository = featureFlagStatusRepository;
+        this.productRepository = productRepository;
         this.strategyFactory = strategyFactory;
         this.getFeatureFlagGroupStatusValidator = getFeatureFlagGroupStatusValidator;
         this.getFeatureFlagStatusValidator = getFeatureFlagStatusValidator;
@@ -42,9 +47,88 @@ public class FeatureFlagService : IFeatureFlagService
             .WithDefaultLogger(logger);
     }
 
-    public async Task<FeatureFlagGroupStatusResult> GetFeatureFlagGroupStatus(
-        GetFeatureFlagGroupStatus request,
-        CancellationToken cancellationToken = default)
+    public async Task<ProductsResponse> GetProducts(CancellationToken cancellationToken = default)
+    {
+        var products = await productRepository.GetAll(cancellationToken);
+
+        return new ProductsResponse
+        {
+            Products =
+            [
+                .. products.Select(product => new ProductResponse
+                {
+                    Id = product.Id,
+                    Name = product.Name,
+                    Description = product.Description,
+                    Links = new ProductLinks { Self = new LinkResource { Href = $"/product/{product.Id:D}" }, },
+                })
+            ],
+            Links = new CollectionLinks
+            {
+                Self = new LinkResource { Href = "/product" },
+            },
+        };
+    }
+
+    public async Task<ProductResponse?> GetProduct(Guid productId, CancellationToken cancellationToken = default)
+    {
+        var product = await productRepository.GetById(productId, cancellationToken);
+
+        if (product is null)
+        {
+            return null;
+        }
+
+        return new ProductResponse
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Links = new ProductLinks
+            {
+                Self = new LinkResource { Href = $"/product/{product.Id:D}" },
+            },
+        };
+    }
+
+    public async Task<List<FeatureFlagGroupStatusResult>> GetAll(CancellationToken cancellationToken = default)
+        => await strategyFactory.BuildGetListStrategy<FeatureFlagStatuses>()
+            .WithActionDescription("Get all feature flag statuses")
+            .WithRepository(featureFlagStatusRepository)
+            .WithCancellationToken(cancellationToken)
+            .WithEntityFilter(_ => true)
+            .ExecuteAndTransform<List<FeatureFlagGroupStatusResult>>(statuses =>
+                statuses
+                    .Where(status => status.Group?.Name != null)
+                    .GroupBy(status => status.Group.Name)
+                    .Select(groupStatuses =>
+                    {
+                        var allStatusesForGroup = groupStatuses.ToList();
+                        var groupStatusRows = allStatusesForGroup.Where(status => status.Flag == null).ToList();
+                        var groupEnabled = groupStatusRows.Any(status => status.IsFlagActive());
+                        var featureStatuses = allStatusesForGroup
+                            .Where(status => status.Flag?.Name != null)
+                            .GroupBy(status => status.Flag!.Name)
+                            .Select(featureGroup => new FeatureFlagStatus
+                            {
+                                FlagName = featureGroup.Key,
+                                FlagEnabled = groupEnabled && featureGroup.Any(status => status.IsFlagActive()),
+                            })
+                            .OrderBy(status => status.FlagName)
+                            .ToList();
+
+                        return new FeatureFlagGroupStatusResult
+                        {
+                            GroupName = groupStatuses.Key,
+                            GroupEnabled = groupEnabled,
+                            Features = featureStatuses,
+                            Success = groupStatusRows.Count > 0,
+                        };
+                    })
+                    .OrderBy(result => result.GroupName)
+                    .ToList());
+
+    public async Task<FeatureFlagGroupStatusResult> GetFeatureFlagGroupStatus(GetFeatureFlagGroupStatus request, CancellationToken cancellationToken = default)
     {
         var featureFlagStatusFilter =
             FilterLibrary.Data.ProductSpecificFilter(request.ProductName)
@@ -70,9 +154,7 @@ public class FeatureFlagService : IFeatureFlagService
             });
     }
 
-    public async Task<FeatureFlagStatusResult> GetFeatureFlagStatus(
-        GetFeatureFlagStatus request,
-        CancellationToken cancellationToken = default)
+    public async Task<FeatureFlagStatusResult> GetFeatureFlagStatus(GetFeatureFlagStatus request, CancellationToken cancellationToken = default)
     {
         var featureFlagStatusFilter =
             FilterLibrary.Data.ProductSpecificFilter(request.ProductName)
@@ -107,12 +189,10 @@ public class FeatureFlagService : IFeatureFlagService
         string? environmentName,
         string? flagName = null)
     {
-        return new FeatureGroupAndFlagStatuses()
+        return new FeatureGroupAndFlagStatuses
         {
-            EnvironmentAgnosticGroupStatus =
-                statuses.SingleOrDefault(FilterLibrary.GroupStatusSelect.EnvironmentAgnosticGroupStatus()),
-            EnvironmentSpecificGroupStatus = statuses.SingleOrDefault(
-                FilterLibrary.GroupStatusSelect.EnvironmentSpecificGroupStatus(environmentName)),
+            EnvironmentAgnosticGroupStatus = statuses.SingleOrDefault(FilterLibrary.GroupStatusSelect.EnvironmentAgnosticGroupStatus()),
+            EnvironmentSpecificGroupStatus = statuses.SingleOrDefault(FilterLibrary.GroupStatusSelect.EnvironmentSpecificGroupStatus(environmentName)),
             FeatureFlagStatuses = flagName != null
                 ? [.. statuses.Where(FilterLibrary.FlagStatusSelect.SpecificFlag(flagName))]
                 : [.. statuses.Where(FilterLibrary.FlagStatusSelect.AllFlags())],

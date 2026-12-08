@@ -37,29 +37,77 @@ public class PublicEndpointsTests
             .OrderBy(pattern => pattern, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        endpoints.Count.ShouldBe(2);
+        endpoints.Count.ShouldBe(3);
 
         routePatterns.ShouldBe(
         [
+            "evaluate",
             "evaluate/{groupName}",
             "evaluate/{groupName}/{flagName}",
         ]);
 
-        endpoints[0].Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
-            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Name);
-        endpoints[0].Metadata.GetMetadata<IEndpointSummaryMetadata>()?.Summary
-            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Summary);
-        endpoints[0].Metadata.GetMetadata<IEndpointDescriptionMetadata>()?.Description
-            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Description);
-        endpoints[0].Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
+        var getAllEndpoint = endpoints.Single(endpoint => endpoint.RoutePattern.RawText == "evaluate");
+        getAllEndpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
+            .ShouldBe(OpenApiMetadata.GetAllFeatureFlagsRoute.Name);
+        getAllEndpoint.Metadata.GetMetadata<IEndpointSummaryMetadata>()?.Summary
+            .ShouldBe(OpenApiMetadata.GetAllFeatureFlagsRoute.Summary);
+        getAllEndpoint.Metadata.GetMetadata<IEndpointDescriptionMetadata>()?.Description
+            .ShouldBe(OpenApiMetadata.GetAllFeatureFlagsRoute.Description);
+        getAllEndpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
 
-        endpoints[1].Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
+        var groupEndpoint = endpoints.Single(endpoint => endpoint.RoutePattern.RawText == "evaluate/{groupName}");
+        groupEndpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
+            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Name);
+        groupEndpoint.Metadata.GetMetadata<IEndpointSummaryMetadata>()?.Summary
+            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Summary);
+        groupEndpoint.Metadata.GetMetadata<IEndpointDescriptionMetadata>()?.Description
+            .ShouldBe(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Description);
+        groupEndpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
+
+        var flagEndpoint = endpoints.Single(endpoint => endpoint.RoutePattern.RawText == "evaluate/{groupName}/{flagName}");
+        flagEndpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
             .ShouldBe(OpenApiMetadata.GetFeatureFlagStatusRoute.Name);
-        endpoints[1].Metadata.GetMetadata<IEndpointSummaryMetadata>()?.Summary
+        flagEndpoint.Metadata.GetMetadata<IEndpointSummaryMetadata>()?.Summary
             .ShouldBe(OpenApiMetadata.GetFeatureFlagStatusRoute.Summary);
-        endpoints[1].Metadata.GetMetadata<IEndpointDescriptionMetadata>()?.Description
+        flagEndpoint.Metadata.GetMetadata<IEndpointDescriptionMetadata>()?.Description
             .ShouldBe(OpenApiMetadata.GetFeatureFlagStatusRoute.Description);
-        endpoints[1].Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
+        flagEndpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
+    }
+
+    [Fact]
+    public async Task GetAllFeatureFlags_ShouldReturnOkResultFromService()
+    {
+        var service = Substitute.For<IFeatureFlagService>();
+        service.GetAll(Arg.Any<CancellationToken>())
+            .Returns(
+            [
+                new FeatureFlagGroupStatusResult
+                {
+                    GroupName = "payments",
+                    GroupEnabled = true,
+                    Success = true,
+                    Features = [new FeatureFlagStatus { FlagName = "new-ui", FlagEnabled = true }],
+                },
+            ]);
+
+        var method = typeof(PublicEndpoints).GetMethod(
+            "GetAllFeatureFlagsRoute",
+            BindingFlags.NonPublic | BindingFlags.Static);
+
+        method.ShouldNotBeNull();
+
+        var task = (Task<IResult>)method.Invoke(null, [service, TestContext.Current.CancellationToken])!;
+        var result = await task;
+        var okResult = result.ShouldBeOfType<Ok<List<FeatureFlagGroupStatusResult>>>();
+
+        okResult.Value.ShouldNotBeNull();
+        okResult.Value.Count.ShouldBe(1);
+        okResult.Value[0].GroupName.ShouldBe("payments");
+        okResult.Value[0].GroupEnabled.ShouldBeTrue();
+        okResult.Value[0].Success.ShouldBeTrue();
+        okResult.Value[0].Features.Count.ShouldBe(1);
+        okResult.Value[0].Features[0].FlagName.ShouldBe("new-ui");
+        okResult.Value[0].Features[0].FlagEnabled.ShouldBeTrue();
     }
 
     [Fact]
