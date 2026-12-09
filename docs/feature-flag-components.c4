@@ -1,0 +1,55 @@
+model {
+  storagePostgres = sdk 'Defra.Livestock.Sdk.Storage.Postgres' {
+    technology 'NuGet package'
+    icon tech:nuget
+    description 'Read-write and read-only PostgreSQL connection pools, optional AWS IAM authentication and EF Core DbContext registration'
+  }
+
+  storageMongo = sdk 'Defra.Livestock.Sdk.Storage.Mongo' {
+    technology 'NuGet package'
+    icon tech:nuget
+    description 'MongoDB client factory, camel-case BSON conventions and AWS IAM authentication'
+  }
+
+  mongoDb = database 'MongoDB' {
+    icon tech:mongodb-icon
+  }
+
+  featureFlagApi -[uses]-> storagePostgres 'uses'
+  storagePostgres -[calls]-> featureFlagDb 'Connects'
+  storageMongo -[calls]-> mongoDb 'Connects'
+}
+
+views {
+  view repositories {
+    title 'Feature Flag Components'
+    description 'How the storage SDK, feature flag API and feature flag SDK repositories fit together'
+
+    include be4fe, api
+
+    group 'lis-sdk-nuget-feature-flags' {
+      color amber
+      opacity 5%
+      include dotnetSdk
+    }
+
+    group 'lis-infra-feature-flag' {
+      color green
+      opacity 5%
+      include featureFlagApi
+    }
+
+    group 'lis-sdk-nuget-storage' {
+      color slate
+      opacity 5%
+      include storagePostgres, storageMongo
+    }
+
+    include featureFlagDb, mongoDb
+
+    // The API reaches PostgreSQL through the storage SDK in this view
+    exclude featureFlagApi -> featureFlagDb
+
+    autoLayout TopBottom
+  }
+}

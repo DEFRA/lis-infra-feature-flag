@@ -1,106 +1,100 @@
 ﻿model {
-  externalUser = actor 'External User' {
-    style {
-      color red
-    }
-  }
+  externalUser = actor 'External User'
   supportUser = actor 'Support User'
 
-  lis = app 'Livestock Information Service' {
-    frontOffice = hub 'Front Office Hub' {
-      apps = app 'lis-apps-*' {
-        technology 'Node.js'
-        icon tech:nodejs-icon
-      }
-    }
-
-    backOffice = hub 'Back Office Hub' {
-      apps = app 'lis-apps-*' {
-        technology 'Node.js'
-        icon tech:nodejs-icon
-      }
-    }
-
-    be4fe = app 'lis-be4fe-*' {
-      technology '.NET'
-      icon tech:dotnet
-    }
-
-    api = app 'lis-api-*' {
-      technology '.NET'
-      icon tech:dotnet
-    }
-
-    nodeSdk = sdk 'node sdk' {
+  frontOffice = hub 'Front Office Hub' {
+    apps = app 'lis-apps-*' {
       technology 'Node.js'
       icon tech:nodejs-icon
     }
+  }
 
-    dotnetSdk = sdk '.net sdk' {
-      technology '.NET'
-      icon tech:dotnet
+  backOffice = hub 'Back Office Hub' {
+    apps = app 'lis-apps-*' {
+      technology 'Node.js'
+      icon tech:nodejs-icon
     }
+  }
 
-    featureFlagApi = app 'Feature Flag Api' {
-      technology 'lis-infra-feature-flag'
-      icon tech:dotnet
-      style {
-        color green
-      }
-    }
+  be4fe = app 'lis-be4fe-*' {
+    technology '.NET'
+    icon tech:dotnet
+  }
 
-    featureFlagDb = database 'PostgreSQL' {
-      icon tech:postgresql
-      link ./schema.md 'Database schema'
+  api = app 'lis-api-*' {
+    technology '.NET'
+    icon tech:dotnet
+  }
+
+  nodeSdk = sdk 'node sdk' {
+    technology 'Node.js'
+    icon tech:nodejs-icon
+  }
+
+  dotnetSdk = sdk '.net sdk' {
+    technology 'Defra.Livestock.Sdk.FeatureFlags'
+    icon tech:dotnet
+  }
+
+  featureFlagApi = app 'Feature Flag Api' {
+    technology 'lis-infra-feature-flag'
+    icon tech:dotnet
+    style {
+      color green
     }
+  }
+
+  featureFlagDb = database 'PostgreSQL' {
+    icon tech:postgresql
+    link ./schema.md 'Database schema'
   }
 
   defra = external 'DEFRA Internal Systems'
 
-  externalUser -[calls]-> lis.frontOffice.apps
-  supportUser -[calls]-> lis.backOffice.apps
+  externalUser -[calls]-> frontOffice.apps
+  supportUser -[calls]-> backOffice.apps
 
-  lis.frontOffice.apps -[calls]-> lis.be4fe
-  lis.backOffice.apps -[calls]-> lis.be4fe
-  lis.be4fe -[calls]-> lis.api
-  lis.api -[calls]-> defra
+  frontOffice.apps -[calls]-> be4fe
+  backOffice.apps -[calls]-> be4fe
+  be4fe -[calls]-> api
+  api -[calls]-> defra
 
-  lis.frontOffice.apps -[uses]-> lis.nodeSdk 'uses'
-  lis.backOffice.apps -[uses]-> lis.nodeSdk 'uses'
-  lis.be4fe -[uses]-> lis.dotnetSdk 'uses'
-  lis.api -[uses]-> lis.dotnetSdk 'uses'
+  frontOffice.apps -[uses]-> nodeSdk 'uses'
+  backOffice.apps -[uses]-> nodeSdk 'uses'
+  be4fe -[uses]-> dotnetSdk 'uses'
+  api -[uses]-> dotnetSdk 'uses'
 
-  lis.nodeSdk -[calls]-> lis.featureFlagApi 'Runtime API calls'
-  lis.dotnetSdk -[calls]-> lis.featureFlagApi 'Runtime API calls'
-  lis.featureFlagApi -[calls]-> lis.featureFlagDb
+  nodeSdk -[calls]-> featureFlagApi 'Runtime API calls'
+  dotnetSdk -[calls]-> featureFlagApi 'Runtime API calls'
+  featureFlagApi -[calls]-> featureFlagDb
 }
 
 views {
   view index {
     title 'Overall Service Design'
 
+    include externalUser, supportUser
+
     group 'CDP public' {
       color sky
       opacity 5%
       include
-        externalUser,
-        supportUser,
-        lis.frontOffice,
-        lis.frontOffice.apps,
-        lis.backOffice,
-        lis.backOffice.apps,
-        lis.nodeSdk
+        frontOffice,
+        frontOffice.apps,
+        backOffice,
+        backOffice.apps,
+        nodeSdk
     }
 
     group 'CDP protected' {
       color indigo
       opacity 5%
       include
-        lis.be4fe,
-        lis.api,
-        lis.dotnetSdk,
-        lis.featureFlagApi,
-        lis.featureFlagDb
+        be4fe,
+        api,
+        dotnetSdk,
+        featureFlagApi,
+        featureFlagDb
     }
 
     include defra
