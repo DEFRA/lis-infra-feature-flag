@@ -1,7 +1,7 @@
 # Database schema
 
 The schema is managed by Liquibase (see [changelog](../changelog/Readme.md)). This diagram reflects the
-initial schema (`schema/01`) plus changeset `02-1`, which adds the role dimension to feature flag statuses.
+schema defined in `schema/01`.
 
 ```mermaid
 erDiagram
