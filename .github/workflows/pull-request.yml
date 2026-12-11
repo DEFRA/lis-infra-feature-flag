@@ -38,9 +38,9 @@ jobs:
           version: ${{ needs.get-version.outputs.version }}
           ref: ${{ github.event.pull_request.head.sha }}
           smoke-env: |
-            PostgresConfiguration__UseIamAuthentication=false
-            ConnectionStrings__PostgresConnection=Host=postgres;Port=5432;Database=smoke;Username=smoke;Password=smoke
-            ConnectionStrings__ReadOnlyPostgresConnection=Host=postgres;Port=5432;Database=smoke;Username=smoke;Password=smoke
+            Postgres__UseIamAuthentication=false
+            Postgres__ReadWriteConnectionString=Host=postgres;Port=5432;Database=smoke;Username=smoke;Password=smoke
+            Postgres__ReadOnlyConnectionString=Host=postgres;Port=5432;Database=smoke;Username=smoke;Password=smoke
             ServiceApiKey=smoke
 
   sonar-analysis:
