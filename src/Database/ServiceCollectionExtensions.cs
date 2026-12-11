@@ -18,10 +18,10 @@ public static class ServiceCollectionExtensions
             services
                 .AddPostgres(configuration)
                 .AddPostgresDbContext<PostgresDbContext>(
-                    PostgresConnection.ReadWrite,
+                    PostgresConnectionType.ReadWrite,
                     options => options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)))
                 .AddPostgresDbContext<ReadOnlyPostgresDbContext>(
-                    PostgresConnection.ReadOnly,
+                    PostgresConnectionType.ReadOnly,
                     options => options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             return services;

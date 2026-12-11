@@ -20,7 +20,7 @@ public static class ServiceCollectionExtensions
 
         if (string.IsNullOrWhiteSpace(ApiKey))
         {
-            throw new ArgumentException("DefraIdentityApiKey configuration value is missing or empty");
+            throw new ArgumentException("ServiceApiKey configuration value is missing or empty");
         }
 
         services.AddTransient<ApiKeyValidationMiddleware>(sp =>

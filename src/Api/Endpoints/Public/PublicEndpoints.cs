@@ -10,6 +10,7 @@ using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Products;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Roles;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Root;
 using Defra.Livestock.Infra.FeatureFlag.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,15 @@ public static class PublicEndpoints
             .WithDescription(OpenApiMetadata.GetProductRoute.Description)
             .Produces<ProductResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapGet(
+                RouteNames.Roles,
+                GetRolesRoute)
+            .WithName(OpenApiMetadata.GetRolesRoute.Name)
+            .WithTags(nameof(RouteNames.Roles))
+            .WithSummary(OpenApiMetadata.GetRolesRoute.Summary)
+            .WithDescription(OpenApiMetadata.GetRolesRoute.Description)
+            .Produces<RolesResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json);
 
         app.MapGet(
                 RouteNames.Evaluate,
@@ -115,6 +125,13 @@ public static class PublicEndpoints
                 },
                 new ServiceOperationResponse
                 {
+                    Name = "GetRoles",
+                    Method = HttpMethods.Get,
+                    Href = "/roles",
+                    Description = "Lists all roles",
+                },
+                new ServiceOperationResponse
+                {
                     Name = "GetAllFeatureFlags",
                     Method = HttpMethods.Get,
                     Href = "/evaluate",
@@ -161,6 +178,15 @@ public static class PublicEndpoints
         var result = await featureFlagService.GetProduct(productId, cancellationToken);
 
         return result is null ? Results.NotFound() : Results.Ok(result);
+    }
+
+    private static async Task<IResult> GetRolesRoute(
+        [FromServices] IFeatureFlagService featureFlagService,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await featureFlagService.GetRoles(cancellationToken);
+
+        return Results.Ok(result);
     }
 
     private static async Task<IResult> GetAllFeatureFlagsRoute(

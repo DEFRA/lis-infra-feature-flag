@@ -69,8 +69,8 @@ services:
       - 'compose/aws.env'
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__PostgresConnection: "User ID=lis_infra_feature_flag_ddl;Password=postgres;Host=postgres;Database=lis_infra_feature_flag;"
-      ConnectionStrings__ReadOnlyPostgresConnection: "User ID=lis_infra_feature_flag_ddl;Password=postgres;Host=postgres;Database=lis_infra_feature_flag;"
+      Postgres__ReadWriteConnectionString: "User ID=lis_infra_feature_flag_ddl;Password=postgres;Host=postgres;Database=lis_infra_feature_flag;"
+      Postgres__ReadOnlyConnectionString: "User ID=lis_infra_feature_flag_ddl;Password=postgres;Host=postgres;Database=lis_infra_feature_flag;"
     networks:
       - cdp-tenant
 

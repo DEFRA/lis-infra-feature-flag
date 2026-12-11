@@ -23,6 +23,12 @@ public class PostgresDbContextTests
         context.FeatureGroups.ShouldNotBeNull();
         context.FeatureFlags.ShouldNotBeNull();
         context.FeatureFlagStatuses.ShouldNotBeNull();
+        context.Roles.ShouldNotBeNull();
+
+        var roleEntity = designTimeModel.FindEntityType(typeof(Roles));
+        roleEntity.ShouldNotBeNull();
+        roleEntity.GetTableName().ShouldBe("roles");
+        roleEntity.GetIndexes().ShouldHaveSingleItem().IsUnique.ShouldBeTrue();
 
         var statusEntity = designTimeModel.FindEntityType(typeof(FeatureFlagStatuses));
         statusEntity.ShouldNotBeNull();

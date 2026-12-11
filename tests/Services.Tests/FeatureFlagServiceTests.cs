@@ -9,6 +9,8 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Domain;
 using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
 using FluentValidation;
 using FluentValidation.Results;
@@ -18,11 +20,15 @@ using NSubstitute;
 public class FeatureFlagServiceTests
 {
     private readonly IFeatureFlagStatusRepository repository;
+    private readonly IProductRepository productRepository;
+    private readonly IRoleRepository roleRepository;
     private readonly FeatureFlagService sut;
 
     public FeatureFlagServiceTests()
     {
         repository = Substitute.For<IFeatureFlagStatusRepository>();
+        productRepository = Substitute.For<IProductRepository>();
+        roleRepository = Substitute.For<IRoleRepository>();
         var logger = Substitute.For<ILogger<FeatureFlagService>>();
         var getFeatureFlagGroupStatusValidator = Substitute.For<IValidator<GetFeatureFlagGroupStatus>>();
         var getFeatureFlagStatusValidator = Substitute.For<IValidator<GetFeatureFlagStatus>>();
@@ -37,10 +43,86 @@ public class FeatureFlagServiceTests
 
         sut = new FeatureFlagService(
             repository,
+            productRepository,
+            roleRepository,
             new RepoStrategyFactory<FeatureFlagService>(),
             getFeatureFlagGroupStatusValidator,
             getFeatureFlagStatusValidator,
             logger);
+    }
+
+    [Fact]
+    public async Task GetRoles_ShouldMapRolesAndCollectionLink()
+    {
+        var adminId = Guid.NewGuid();
+        roleRepository.GetAll(Arg.Any<CancellationToken>())
+            .Returns([new Roles { Id = adminId, Name = "admin", Description = "Administrators" }]);
+
+        var result = await sut.GetRoles(TestContext.Current.CancellationToken);
+
+        result.Roles.Count.ShouldBe(1);
+        result.Roles[0].Id.ShouldBe(adminId);
+        result.Roles[0].Name.ShouldBe("admin");
+        result.Roles[0].Description.ShouldBe("Administrators");
+        result.Links.Self.Href.ShouldBe("/roles");
+    }
+
+    [Fact]
+    public async Task GetProducts_ShouldMapProductsWithSelfLinks()
+    {
+        var lisId = Guid.NewGuid();
+        productRepository.GetAll(Arg.Any<CancellationToken>())
+            .Returns([new Products { Id = lisId, Name = "LIS", Description = "Livestock Information System" }]);
+
+        var result = await sut.GetProducts(TestContext.Current.CancellationToken);
+
+        var product = result.Products.ShouldHaveSingleItem();
+        product.Id.ShouldBe(lisId);
+        product.Name.ShouldBe("LIS");
+        product.Description.ShouldBe("Livestock Information System");
+        product.Links.Self.Href.ShouldBe($"/product/{lisId:D}");
+        result.Links.Self.Href.ShouldBe("/product");
+    }
+
+    [Fact]
+    public async Task GetProduct_ShouldMapProduct_WhenFound()
+    {
+        var lisId = Guid.NewGuid();
+        productRepository.GetById(lisId, Arg.Any<CancellationToken>())
+            .Returns(new Products { Id = lisId, Name = "LIS" });
+
+        var result = await sut.GetProduct(lisId, TestContext.Current.CancellationToken);
+
+        result.ShouldNotBeNull();
+        result.Id.ShouldBe(lisId);
+        result.Name.ShouldBe("LIS");
+        result.Links.Self.Href.ShouldBe($"/product/{lisId:D}");
+    }
+
+    [Fact]
+    public async Task GetProduct_ShouldReturnNull_WhenNotFound()
+    {
+        productRepository.GetById(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Products?)null);
+
+        var result = await sut.GetProduct(Guid.NewGuid(), TestContext.Current.CancellationToken);
+
+        result.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task GetAll_ShouldReportFlagsAsDisabled_WhenGroupIsDisabled()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: false),
+            CreateStatus(flagName: "z-flag", environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: "a-flag", environmentName: "Prod", manualEnabled: true));
+
+        var result = await sut.GetAll(TestContext.Current.CancellationToken);
+
+        var group = result.ShouldHaveSingleItem();
+        group.GroupEnabled.ShouldBeFalse();
+        group.Success.ShouldBeTrue();
+        group.Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe([("a-flag", false), ("z-flag", false)]);
     }
 
     [Fact]

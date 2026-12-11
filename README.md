@@ -38,7 +38,7 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 
 ### Endpoints
 
-`/` and `/health` are anonymous. `/evaluate` and `/product` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`.
+`/` and `/health` are anonymous. `/evaluate`, `/product` and `/roles` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`.
 
 | Method and path | Purpose |
 |---|---|
@@ -46,6 +46,7 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 | `GET /health` | Health check |
 | `GET /product` | Lists all products |
 | `GET /product/{productId}` | Gets a product by id |
+| `GET /roles` | Lists all roles |
 | `GET /evaluate` | Status of every flag in every group (all records) |
 | `GET /evaluate/{groupName}` | Status of every flag in the group for the product and environment |
 | `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product and environment |
@@ -111,10 +112,10 @@ the CDP portal for every deployed environment.
 | `ASPNETCORE_ENVIRONMENT` | Selects `appsettings.<Environment>.json` | no | `Production` |
 | `ASPNETCORE_URLS` | Address and port to bind. The container sets `http://+:8085` | no | .NET default |
 | `ServiceApiKey` | Secret. Key callers must send as `x-api-key`. The API does not start without it | yes | none (`test` in Development) |
-| `ConnectionStrings__PostgresConnection` | Read-write PostgreSQL connection string | yes | none (local postgres in Development) |
-| `ConnectionStrings__ReadOnlyPostgresConnection` | Read-only PostgreSQL connection string | yes | none (local postgres in Development) |
-| `PostgresConfiguration__UseIamAuthentication` | Sign in to RDS with an IAM token in place of a password | no | `false` |
-| `AWS__Region` | AWS region used for IAM tokens | no | `eu-west-2` |
+| `Postgres__ReadWriteConnectionString` | Read-write PostgreSQL connection string. With IAM authentication, leave out the password | yes | none (local postgres in Development) |
+| `Postgres__ReadOnlyConnectionString` | Read-only PostgreSQL connection string. With IAM authentication, leave out the password | no | the read-write connection string |
+| `Postgres__UseIamAuthentication` | Sign in to RDS with a short-lived IAM token in place of a password. SSL is then required | no | `false` |
+| `Postgres__AwsRegion` | AWS region used to sign IAM tokens | no | the default AWS region chain |
 | `AllowedHosts` | ASP.NET allowed hosts | no | `*` |
 | `Serilog__MinimumLevel__Default` | Log level | no | `Information` |
 

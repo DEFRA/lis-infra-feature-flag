@@ -9,6 +9,9 @@ using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Products;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Roles;
+using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Root;
 using Defra.Livestock.Infra.FeatureFlag.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -37,14 +40,23 @@ public class PublicEndpointsTests
             .OrderBy(pattern => pattern, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        endpoints.Count.ShouldBe(3);
+        endpoints.Count.ShouldBe(7);
 
         routePatterns.ShouldBe(
         [
+            "/",
             "evaluate",
             "evaluate/{groupName}",
             "evaluate/{groupName}/{flagName}",
+            "product",
+            "product/{productId:guid}",
+            "roles",
         ]);
+
+        var rolesEndpoint = endpoints.Single(endpoint => endpoint.RoutePattern.RawText == "roles");
+        rolesEndpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
+            .ShouldBe(OpenApiMetadata.GetRolesRoute.Name);
+        rolesEndpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single().ShouldBe(HttpMethods.Get);
 
         var getAllEndpoint = endpoints.Single(endpoint => endpoint.RoutePattern.RawText == "evaluate");
         getAllEndpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
@@ -177,5 +189,100 @@ public class PublicEndpointsTests
         okResult.Value.Features[0].FlagEnabled.ShouldBeTrue();
         okResult.Value.Features[1].FlagName.ShouldBe("new-ui-2");
         okResult.Value.Features[1].FlagEnabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GetProducts_ShouldReturnOkResultFromService()
+    {
+        var service = Substitute.For<IFeatureFlagService>();
+        var response = new ProductsResponse
+        {
+            Products = [],
+            Links = new CollectionLinks { Self = new LinkResource { Href = "/product" } },
+        };
+        service.GetProducts(Arg.Any<CancellationToken>()).Returns(response);
+
+        var result = await InvokeRoute("GetProductsRoute", service, TestContext.Current.CancellationToken);
+
+        result.ShouldBeOfType<Ok<ProductsResponse>>().Value.ShouldBeSameAs(response);
+    }
+
+    [Fact]
+    public async Task GetProduct_ShouldReturnOkResult_WhenProductExists()
+    {
+        var productId = Guid.NewGuid();
+        var service = Substitute.For<IFeatureFlagService>();
+        var response = new ProductResponse
+        {
+            Id = productId,
+            Name = "LIS",
+            Links = new ProductLinks { Self = new LinkResource { Href = $"/product/{productId:D}" } },
+        };
+        service.GetProduct(productId, Arg.Any<CancellationToken>()).Returns(response);
+
+        var result = await InvokeRoute("GetProductRoute", productId, service, TestContext.Current.CancellationToken);
+
+        result.ShouldBeOfType<Ok<ProductResponse>>().Value.ShouldBeSameAs(response);
+    }
+
+    [Fact]
+    public async Task GetProduct_ShouldReturnNotFound_WhenProductDoesNotExist()
+    {
+        var service = Substitute.For<IFeatureFlagService>();
+        service.GetProduct(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((ProductResponse?)null);
+
+        var result = await InvokeRoute("GetProductRoute", Guid.NewGuid(), service, TestContext.Current.CancellationToken);
+
+        result.ShouldBeOfType<NotFound>();
+    }
+
+    [Fact]
+    public async Task GetRoles_ShouldReturnOkResultFromService()
+    {
+        var service = Substitute.For<IFeatureFlagService>();
+        var response = new RolesResponse
+        {
+            Roles = [new RoleResponse { Id = Guid.NewGuid(), Name = "admin" }],
+            Links = new CollectionLinks { Self = new LinkResource { Href = "/roles" } },
+        };
+        service.GetRoles(Arg.Any<CancellationToken>()).Returns(response);
+
+        var method = typeof(PublicEndpoints).GetMethod(
+            "GetRolesRoute",
+            BindingFlags.NonPublic | BindingFlags.Static);
+
+        method.ShouldNotBeNull();
+
+        var task = (Task<IResult>)method.Invoke(null, [service, TestContext.Current.CancellationToken])!;
+        var result = await task;
+        var okResult = result.ShouldBeOfType<Ok<RolesResponse>>();
+
+        okResult.Value.ShouldBeSameAs(response);
+    }
+
+    [Fact]
+    public async Task GetRoot_ShouldAdvertiseRolesOperation()
+    {
+        var method = typeof(PublicEndpoints).GetMethod(
+            "GetRootRoute",
+            BindingFlags.NonPublic | BindingFlags.Static);
+
+        method.ShouldNotBeNull();
+
+        var result = await (Task<IResult>)method.Invoke(null, [])!;
+        var okResult = result.ShouldBeOfType<Ok<ServiceRootResponse>>();
+
+        var rolesOperation = okResult.Value!.Operations.Single(operation => operation.Name == "GetRoles");
+        rolesOperation.Method.ShouldBe(HttpMethods.Get);
+        rolesOperation.Href.ShouldBe("/roles");
+    }
+
+    private static Task<IResult> InvokeRoute(string methodName, params object[] arguments)
+    {
+        var method = typeof(PublicEndpoints).GetMethod(methodName, BindingFlags.NonPublic | BindingFlags.Static);
+
+        method.ShouldNotBeNull();
+
+        return (Task<IResult>)method.Invoke(null, arguments)!;
     }
 }

@@ -78,4 +78,22 @@ public class FeatureFlagStatusesExtensionsTests
 
         status.IsFlagActive().ShouldBeFalse();
     }
+
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(-5, true)]
+    public void IsFlagActive_ShouldRespectActivationTime_WhenScheduledWithoutExpiry(
+        int activateAfterMinutes,
+        bool expected)
+    {
+        var status = new FeatureFlagStatuses
+        {
+            ActivationType = ActivationType.Scheduled,
+            ActivateAfter = DateTime.UtcNow.AddMinutes(activateAfterMinutes),
+            UpdatedBy = "tester",
+            Group = new FeatureGroups(),
+        };
+
+        status.IsFlagActive().ShouldBe(expected);
+    }
 }

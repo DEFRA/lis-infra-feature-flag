@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\lis-sdk-nuget-storage\src\Postgres\Postgres.csproj" />
+    <PackageReference Include="Defra.Livestock.Sdk.Storage.Postgres" />
   </ItemGroup>
 </Project>

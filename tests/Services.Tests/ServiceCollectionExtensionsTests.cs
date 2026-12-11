@@ -6,6 +6,8 @@ namespace Defra.Livestock.Infra.FeatureFlag.Services.Tests;
 
 using Defra.Livestock.Infra.FeatureFlag.Models;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Operations;
 using Defra.Livestock.Sdk.Api.Strategies.Operations;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +28,8 @@ public class ServiceCollectionExtensionsTests
         var logger = Substitute.For<ILogger<FeatureFlagService>>();
 
         services.AddSingleton(repository);
+        services.AddSingleton(Substitute.For<IProductRepository>());
+        services.AddSingleton(Substitute.For<IRoleRepository>());
         services.AddSingleton(logger);
         services.AddValidators();
 

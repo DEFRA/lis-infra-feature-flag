@@ -33,6 +33,15 @@ public static class OpenApiMetadata
             "Retrieves a product by id";
     }
 
+    public static class GetRolesRoute
+    {
+        public const string Name = "GetRoles";
+        public const string Summary = "Get roles";
+
+        public const string Description =
+            "Retrieves all roles";
+    }
+
     public static class GetAllFeatureFlagsRoute
     {
         public const string Name = "GetAllFeatureFlags";

@@ -48,7 +48,7 @@ public class ServiceCollectionExtensionsTests
         var exception = Should.Throw<ArgumentException>(() => services.AddRequests(configuration));
 
         // Assert
-        exception.Message.ShouldContain("DefraIdentityApiKey configuration value is missing or empty");
+        exception.Message.ShouldContain("ServiceApiKey configuration value is missing or empty");
     }
 
     [Fact]

@@ -4,10 +4,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.0.4" />
-    <PackageVersion Include="AWSSDK.RDS" Version="4.1.2.1" />
     <PackageVersion Include="AWSSDK.SecretsManager" Version="4.0.1.9" />
     <PackageVersion Include="Defra.Livestock.Sdk.Api.Strategies" Version="0.2.0" />
     <PackageVersion Include="Defra.Livestock.Sdk.Api.Strategies.Abstractions" Version="0.1.0" />
+    <PackageVersion Include="Defra.Livestock.Sdk.Storage.Postgres" Version="0.1.0" />
     <PackageVersion Include="Elastic.CommonSchema.Serilog" Version="9.0.0" />
     <PackageVersion Include="Elastic.Serilog.Enrichers.Web" Version="9.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
