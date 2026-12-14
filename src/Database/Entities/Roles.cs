@@ -11,4 +11,6 @@ public class Roles
     public string Name { get; set; } = null!;
 
     public string? Description { get; set; }
+
+    public ICollection<FeatureFlagStatuses> FeatureFlagStatuses { get; set; } = new List<FeatureFlagStatuses>();
 }

@@ -29,10 +29,17 @@ public class FeatureFlagStatusesConfiguration : IEntityTypeConfiguration<Feature
 
                 table.HasCheckConstraint(
                     "ck_feature_flag_statuses_expire_after_activate",
-                    "(expire_at is null or activate_after is null or expire_at > activate_after)");
+                    "(expire_at is null or (activation_type = 'manual' and expire_at > now()) or (activation_type = 'scheduled' and activate_after is not null and expire_at > activate_after))");
             });
 
         builder.HasKey(status => status.Id);
+
+        // NULL means "all", so NULLs are treated as equal to reject duplicate wildcard rows.
+        builder.HasIndex(
+                status => new { status.ProductId, status.GroupId, status.FlagId, status.EnvironmentId, status.RoleId })
+            .HasDatabaseName("feature_flag_statuses_scope_key")
+            .IsUnique()
+            .AreNullsDistinct(false);
 
         builder.Property(status => status.Id)
             .HasColumnName(nameof(FeatureFlagStatuses.Id).ToSnakeCase())
@@ -55,6 +62,10 @@ public class FeatureFlagStatusesConfiguration : IEntityTypeConfiguration<Feature
 
         builder.Property(status => status.EnvironmentId)
             .HasColumnName(nameof(FeatureFlagStatuses.EnvironmentId).ToSnakeCase())
+            .HasColumnType(ColumnTypes.UniqueIdentifier);
+
+        builder.Property(status => status.RoleId)
+            .HasColumnName(nameof(FeatureFlagStatuses.RoleId).ToSnakeCase())
             .HasColumnType(ColumnTypes.UniqueIdentifier);
 
         builder.Property(status => status.ActivationType)
@@ -103,5 +114,10 @@ public class FeatureFlagStatusesConfiguration : IEntityTypeConfiguration<Feature
         builder.HasOne(status => status.Environment)
             .WithMany(environment => environment.FeatureFlagStatuses)
             .HasForeignKey(status => status.EnvironmentId);
+
+        builder.HasOne(status => status.Role)
+            .WithMany(role => role.FeatureFlagStatuses)
+            .HasForeignKey(status => status.RoleId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

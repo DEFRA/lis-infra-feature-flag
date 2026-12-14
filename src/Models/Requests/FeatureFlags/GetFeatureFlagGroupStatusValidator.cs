@@ -15,5 +15,6 @@ public class GetFeatureFlagGroupStatusValidator : AbstractValidator<GetFeatureFl
         RuleFor(x => x.ProductName).NotEmpty().MaximumLength(50);
         RuleFor(x => x.EnvironmentName).NotEmpty().MaximumLength(10).Matches(environmentConstraint);
         RuleFor(x => x.GroupName).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.RoleName).MaximumLength(100);
     }
 }

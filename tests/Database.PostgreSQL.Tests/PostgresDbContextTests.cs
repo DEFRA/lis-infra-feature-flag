@@ -44,7 +44,12 @@ public class PostgresDbContextTests
             .ShouldBe(ColumnTypes.DateTimeOffSet);
         statusEntity.GetForeignKeys().Select(foreignKey => foreignKey.PrincipalEntityType.ClrType)
             .OrderBy(type => type.Name, StringComparer.OrdinalIgnoreCase)
-            .ShouldBe([typeof(Environments), typeof(FeatureFlags), typeof(FeatureGroups), typeof(Products)]);
+            .ShouldBe([typeof(Environments), typeof(FeatureFlags), typeof(FeatureGroups), typeof(Products), typeof(Roles)]);
+        var scopeKey = statusEntity.GetIndexes().Single(index => index.IsUnique);
+        scopeKey.GetDatabaseName().ShouldBe("feature_flag_statuses_scope_key");
+        scopeKey.Properties.Select(property => property.GetColumnName())
+            .ShouldBe(["product_id", "group_id", "flag_id", "environment_id", "role_id"]);
+        scopeKey.GetAreNullsDistinct().ShouldBe(false);
 
         var productEntity = designTimeModel.FindEntityType(typeof(Products));
         productEntity.ShouldNotBeNull();

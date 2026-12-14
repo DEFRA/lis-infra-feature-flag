@@ -1,4 +1,4 @@
-// <copyright file="FeatureFlagService.cs" company="Defra">
+﻿// <copyright file="FeatureFlagService.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -169,7 +169,7 @@ public class FeatureFlagService : IFeatureFlagService
             .WithEntityFilter(featureFlagStatusFilter)
             .ExecuteAndTransform<FeatureFlagGroupStatusResult>(statuses =>
             {
-                var featureGroupAndFlagStatuses = GetFeatureGroupAndFlagStatuses(statuses, request.EnvironmentName);
+                var featureGroupAndFlagStatuses = GetFeatureGroupAndFlagStatuses(statuses, request.EnvironmentName, request.RoleName);
 
                 return new FeatureFlagGroupStatusResult()
                 {
@@ -197,7 +197,7 @@ public class FeatureFlagService : IFeatureFlagService
             .ExecuteAndTransform<FeatureFlagStatusResult>(statuses =>
             {
                 var featureGroupAndFlagStatuses =
-                    GetFeatureGroupAndFlagStatuses(statuses, request.EnvironmentName, request.FlagName);
+                    GetFeatureGroupAndFlagStatuses(statuses, request.EnvironmentName, request.RoleName, request.FlagName);
 
                 var effectiveFeatureFlagStatuses =
                     GetEffectiveFeatureFlagStatuses(featureGroupAndFlagStatuses).SingleOrDefault();
@@ -214,12 +214,13 @@ public class FeatureFlagService : IFeatureFlagService
     private static FeatureGroupAndFlagStatuses GetFeatureGroupAndFlagStatuses(
         List<FeatureFlagStatuses> statuses,
         string? environmentName,
+        string? roleName,
         string? flagName = null)
     {
         return new FeatureGroupAndFlagStatuses
         {
-            EnvironmentAgnosticGroupStatus = statuses.SingleOrDefault(FilterLibrary.GroupStatusSelect.EnvironmentAgnosticGroupStatus()),
-            EnvironmentSpecificGroupStatus = statuses.SingleOrDefault(FilterLibrary.GroupStatusSelect.EnvironmentSpecificGroupStatus(environmentName)),
+            Scopes = StatusScope.InPrecedenceOrder(environmentName, roleName),
+            GroupStatuses = [.. statuses.Where(status => status.Flag == null)],
             FeatureFlagStatuses = flagName != null
                 ? [.. statuses.Where(FilterLibrary.FlagStatusSelect.SpecificFlag(flagName))]
                 : [.. statuses.Where(FilterLibrary.FlagStatusSelect.AllFlags())],
@@ -233,40 +234,15 @@ public class FeatureFlagService : IFeatureFlagService
             return [];
         }
 
-        var statusesForSpecificAndAgnosticEnvironment = statuses.GetUniqueFeatureFlagNames().Select(flagName =>
-                (statuses.EnvironmentSpecificGroupStatus.IsFlagActive()
-                    ? statuses.FeatureFlagStatuses.SingleOrDefault(featureFlagStatus =>
-                        flagName != null &&
-                        featureFlagStatus.Flag != null &&
-                        featureFlagStatus.EnvironmentId != null &&
-                        featureFlagStatus.Flag.Name == flagName &&
-                        statuses.EnvironmentSpecificGroupStatus != null &&
-                        featureFlagStatus.EnvironmentId ==
-                        statuses.EnvironmentSpecificGroupStatus.EnvironmentId)
-                    : null) ??
-                (statuses.EnvironmentAgnosticGroupStatus.IsFlagActive()
-                    ? statuses.FeatureFlagStatuses.SingleOrDefault(featureFlagStatus =>
-                        flagName != null &&
-                        featureFlagStatus.Flag != null &&
-                        featureFlagStatus.Flag.Name == flagName &&
-                        featureFlagStatus.Environment == null)
-                    : null))
-            .Where(featureFlagStatus => featureFlagStatus != null)
-            .Select(featureFlagStatus => new FeatureFlagStatus()
+        // A flag with no row in any active scope (for example, one set only for another environment or role)
+        // is still listed, as disabled.
+        return statuses.GetUniqueFeatureFlagNames()
+            .Select(flagName => new FeatureFlagStatus
             {
-                FlagName = featureFlagStatus!.Flag!.Name,
-                FlagEnabled = featureFlagStatus.IsFlagActive(),
+                FlagName = flagName,
+                FlagEnabled = statuses.GetEffectiveFlagStatus(flagName).IsFlagActive(),
             })
+            .OrderBy(status => status.FlagName)
             .ToList();
-
-        var statusesForOtherEnvironments =
-            statuses.GetUniqueFeatureFlagNames().Where(flagName =>
-                    flagName != null &&
-                    statusesForSpecificAndAgnosticEnvironment.All(status => status.FlagName != flagName) &&
-                    statuses.GetHasFlagWithName(flagName))
-                .Select(flagName => new FeatureFlagStatus() { FlagName = flagName!, FlagEnabled = false });
-
-        return statusesForSpecificAndAgnosticEnvironment.Concat(statusesForOtherEnvironments)
-            .OrderBy(status => status.FlagName).ToList();
     }
 }

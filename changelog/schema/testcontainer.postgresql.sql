@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
--- changeset test-container:999-1 runAlways:true context:testcontainer splitStatements:false
+-- changeset test-container:999-1 runAlways:true runOnChange:true context:testcontainer splitStatements:false
 DO $$
 DECLARE
   -- ENVIRONMENT
@@ -42,6 +42,9 @@ BEGIN
 
   insert into feature_flag_statuses (product_id, group_id, flag_id, environment_id, activation_type, manual_enabled, activate_after, expire_at, updated_by) values
     (PRD_LIS, GRP_CATTLE_REG, null, null, 'manual', true, null, null, 'system'),
+    -- A flag override only applies when its environment also has an active group row.
+    (PRD_LIS, GRP_CATTLE_REG, null, DEV, 'manual', true, null, null, 'system'),
+    (PRD_LIS, GRP_CATTLE_REG, null, TEST, 'manual', true, null, null, 'system'),
     (PRD_LIS, GRP_CATTLE_REG, FLG_CATTLE_REG_BASIC, DEV, 'manual', true, null, null, 'system'),
     (PRD_LIS, GRP_CATTLE_REG, FLG_CATTLE_REG_BASIC, TEST, 'manual', false, null, null, 'system'),
     (PRD_LIS, GRP_CATTLE_REG, FLG_CATTLE_REG_DAM, TEST, 'scheduled', null, '2026-06-15 10:30:00+00', null, 'system'),

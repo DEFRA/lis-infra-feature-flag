@@ -29,7 +29,7 @@ public class ReadOnlyPostgresDbContext(DbContextOptions<ReadOnlyPostgresDbContex
 
         modelBuilder.HasDefaultSchema(DatabaseConstants.SchemaName);
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-        modelBuilder.HasPostgresExtension(PostgreExtensions.PgCrypto);
+        modelBuilder.HasPostgresExtension(PostgreExtensions.UuidGenerator);
         modelBuilder.HasPostgresExtension(PostgreExtensions.Citext);
     }
 }

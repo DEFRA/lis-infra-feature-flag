@@ -25,5 +25,8 @@ public class ProductsConfiguration : IEntityTypeConfiguration<Products>
         builder.Property(prd => prd.Description)
             .HasColumnName(nameof(Products.Description).ToSnakeCase())
             .HasColumnType(ColumnTypes.Text);
+
+        builder.HasIndex(prd => prd.Name)
+            .IsUnique();
     }
 }

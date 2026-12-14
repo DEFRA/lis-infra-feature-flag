@@ -32,7 +32,9 @@ public class FeatureGroupsConfiguration : IEntityTypeConfiguration<FeatureGroups
 
         builder.HasOne(group => group.Product)
             .WithMany(prd => prd.FeatureGroups)
-            .HasForeignKey(group => group.ProductId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .HasForeignKey(group => group.ProductId);
+
+        builder.HasIndex(group => group.Name)
+            .IsUnique();
     }
 }

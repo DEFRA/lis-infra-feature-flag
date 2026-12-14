@@ -375,6 +375,64 @@ public class FeatureFlagServiceTests
     }
 
     [Fact]
+    public async Task GetFeatureFlagStatus_ShouldPreferRoleSpecificFlag_ForRequestedRole()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true, roleName: "admin"),
+            CreateStatus(flagName: "NewUi", environmentName: "Prod", manualEnabled: false),
+            CreateStatus(flagName: "NewUi", environmentName: "Prod", manualEnabled: true, roleName: "admin"));
+
+        var adminResult = await sut.GetFeatureFlagStatus(
+            CreateGetFeatureFlagStatusRequest(roleName: "admin"),
+            TestContext.Current.CancellationToken);
+        var noRoleResult = await sut.GetFeatureFlagStatus(
+            CreateGetFeatureFlagStatusRequest(),
+            TestContext.Current.CancellationToken);
+
+        adminResult.FlagEnabled.ShouldBeTrue();
+        noRoleResult.FlagEnabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagStatus_ShouldPreferEnvironmentRow_OverAllEnvironmentsRoleRow()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: null, manualEnabled: true, roleName: "admin"),
+            CreateStatus(flagName: "NewUi", environmentName: "Prod", manualEnabled: false),
+            CreateStatus(flagName: "NewUi", environmentName: null, manualEnabled: true, roleName: "admin"));
+
+        var result = await sut.GetFeatureFlagStatus(
+            CreateGetFeatureFlagStatusRequest(roleName: "admin"),
+            TestContext.Current.CancellationToken);
+
+        result.FlagEnabled.ShouldBeFalse();
+        result.Success.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetFeatureFlagGroupStatus_ShouldDisableGroup_WhenGroupIsDisabledForRequestedRole()
+    {
+        ReturnStatuses(
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: true),
+            CreateStatus(flagName: null, environmentName: "Prod", manualEnabled: false, roleName: "viewer"),
+            CreateStatus(flagName: "NewUi", environmentName: "Prod", manualEnabled: true));
+
+        var viewerResult = await sut.GetFeatureFlagGroupStatus(
+            CreateGetFeatureFlagGroupStatusRequest(roleName: "viewer"),
+            TestContext.Current.CancellationToken);
+        var adminResult = await sut.GetFeatureFlagGroupStatus(
+            CreateGetFeatureFlagGroupStatusRequest(roleName: "admin"),
+            TestContext.Current.CancellationToken);
+
+        viewerResult.GroupEnabled.ShouldBeFalse();
+        viewerResult.Features.ShouldBeEmpty();
+        adminResult.GroupEnabled.ShouldBeTrue();
+        adminResult.Features.Select(f => (f.FlagName, f.FlagEnabled)).ShouldBe([("NewUi", true)]);
+    }
+
+    [Fact]
     public async Task GetFeatureFlagGroupStatus_ShouldReturnUnsuccessful_WhenGroupHasNoStatuses()
     {
         ReturnStatuses();
@@ -393,7 +451,8 @@ public class FeatureFlagServiceTests
         string? flagName,
         string? environmentName,
         bool manualEnabled,
-        string groupName = "Payments")
+        string groupName = "Payments",
+        string? roleName = null)
     {
         var product = new Products { Name = "LIS", Id = new Guid("747a5015-cfcd-4a89-be29-4e69406511a7") };
         var group = new FeatureGroups
@@ -420,6 +479,7 @@ public class FeatureFlagServiceTests
                 : new FeatureFlags { Name = flagName, Group = group, GroupId = group.Id, Product = product, ProductId = product.Id },
             Environment = environment,
             EnvironmentId = environment?.Id,
+            Role = roleName is null ? null : new Roles { Name = roleName },
             Product = product,
             ProductId = product.Id,
             UpdatedAt = DateTime.UtcNow,
@@ -433,7 +493,7 @@ public class FeatureFlagServiceTests
         _ => new Guid("429e63ac-4046-472c-8a47-5ae29a8d1024"),
     };
 
-    private static GetFeatureFlagStatus CreateGetFeatureFlagStatusRequest()
+    private static GetFeatureFlagStatus CreateGetFeatureFlagStatusRequest(string? roleName = null)
     {
         return new GetFeatureFlagStatus
         {
@@ -441,16 +501,18 @@ public class FeatureFlagServiceTests
             FlagName = "NewUi",
             EnvironmentName = "Prod",
             ProductName = "LIS",
+            RoleName = roleName,
         };
     }
 
-    private static GetFeatureFlagGroupStatus CreateGetFeatureFlagGroupStatusRequest()
+    private static GetFeatureFlagGroupStatus CreateGetFeatureFlagGroupStatusRequest(string? roleName = null)
     {
         return new GetFeatureFlagGroupStatus()
         {
             GroupName = "Payments",
             EnvironmentName = "Prod",
             ProductName = "LIS",
+            RoleName = roleName,
         };
     }
 

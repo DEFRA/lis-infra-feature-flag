@@ -38,7 +38,7 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 
 ### Endpoints
 
-`/` and `/health` are anonymous. `/evaluate`, `/product` and `/roles` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`.
+`/` and `/health` are anonymous. `/evaluate`, `/product` and `/roles` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`, and accept an optional `role-name`.
 
 | Method and path | Purpose |
 |---|---|
@@ -48,10 +48,30 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 | `GET /product/{productId}` | Gets a product by id |
 | `GET /roles` | Lists all roles |
 | `GET /evaluate` | Status of every flag in every group (all records) |
-| `GET /evaluate/{groupName}` | Status of every flag in the group for the product and environment |
-| `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product and environment |
+| `GET /evaluate/{groupName}` | Status of every flag in the group for the product, environment and role |
+| `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product, environment and role |
 
 Errors use problem details. Header errors use `{"error": {"code": ..., "message": ...}}`.
+
+### How flags are evaluated
+
+A status row applies to one environment and one role, or to all of them when `environment_id` or `role_id` is NULL.
+For a request, the service checks these scopes from most to least specific:
+
+1. the requested environment and role
+2. the requested environment, all roles
+3. all environments, the requested role
+4. all environments, all roles
+
+Without a `role-name` header, only scopes 2 and 4 apply.
+
+- **Group:** the group row in the most specific scope that has one decides whether the group is on. If the group is
+  off, every flag in it is off.
+- **Flag:** the flag row comes from the most specific scope that has both an active group row and a row for that flag.
+  A flag override only takes effect when its scope also has an active group row.
+- A flag set only for other environments or roles is listed as off.
+
+`GET /evaluate` ignores environment and role, and reports a flag as on if any of its rows is active.
 
 ### Correlation ID
 

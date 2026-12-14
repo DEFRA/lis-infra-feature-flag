@@ -11,4 +11,5 @@ public static class RequestHeaderNames
 
     public const string ProductName = "product-name";
     public const string EnvironmentName = "environment-name";
+    public const string RoleName = "role-name";
 }

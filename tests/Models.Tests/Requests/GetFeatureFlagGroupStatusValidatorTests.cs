@@ -176,6 +176,16 @@ public class GetFeatureFlagGroupStatusValidatorTests
     }
 
     [Fact]
+    public void Should_Have_Error_When_RoleName_Exceeds_100_Characters()
+    {
+        var model = CreateValidRequest();
+
+        model.RoleName = new string('a', 101);
+
+        validator.TestValidate(model).ShouldHaveValidationErrorFor(x => x.RoleName);
+    }
+
+    [Fact]
     public void Should_Not_Have_Error_When_Model_Is_Valid()
     {
         var model = CreateValidRequest();
