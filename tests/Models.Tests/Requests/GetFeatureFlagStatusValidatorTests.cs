@@ -110,6 +110,7 @@ public class GetFeatureFlagStatusValidatorTests
     [Theory]
     [InlineData("dev")]
     [InlineData("test")]
+    [InlineData("perf-test")]
     [InlineData("ext-test")]
     [InlineData("prod")]
     public void Should_Not_Have_Error_When_EnvironmentName_Constraint_Valid(string environmentName)
