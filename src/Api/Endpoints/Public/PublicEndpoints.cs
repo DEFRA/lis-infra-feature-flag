@@ -1,4 +1,4 @@
-﻿// <copyright file="PublicEndpoints.cs" company="Defra">
+// <copyright file="PublicEndpoints.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -72,118 +72,22 @@ public static class PublicEndpoints
             Name = "LIS Feature Flag Service",
             Operations =
             [
-                new ServiceOperationResponse
-                {
-                    Name = "GetServiceHealth",
-                    Method = HttpMethods.Get,
-                    Href = "/health",
-                    Description = "Health check endpoint",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetProducts",
-                    Method = HttpMethods.Get,
-                    Href = "/product",
-                    Description = "Lists all products",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetProduct",
-                    Method = HttpMethods.Get,
-                    Href = "/product/{productId}",
-                    Description = "Gets a product by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetRoles",
-                    Method = HttpMethods.Get,
-                    Href = "/role",
-                    Description = "Lists all roles",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetRole",
-                    Method = HttpMethods.Get,
-                    Href = "/role/{roleId}",
-                    Description = "Gets a role by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetEnvironments",
-                    Method = HttpMethods.Get,
-                    Href = "/environment",
-                    Description = "Lists all environments",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetEnvironment",
-                    Method = HttpMethods.Get,
-                    Href = "/environment/{environmentId}",
-                    Description = "Gets an environment by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetGroups",
-                    Method = HttpMethods.Get,
-                    Href = "/group",
-                    Description = "Lists all feature groups",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetGroup",
-                    Method = HttpMethods.Get,
-                    Href = "/group/{groupId}",
-                    Description = "Gets a feature group by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetFlags",
-                    Method = HttpMethods.Get,
-                    Href = "/flag",
-                    Description = "Lists all feature flags",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetFlag",
-                    Method = HttpMethods.Get,
-                    Href = "/flag/{flagId}",
-                    Description = "Gets a feature flag by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetStatuses",
-                    Method = HttpMethods.Get,
-                    Href = "/status",
-                    Description = "Lists all stored feature flag status rows",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetStatus",
-                    Method = HttpMethods.Get,
-                    Href = "/status/{statusId}",
-                    Description = "Gets a stored feature flag status row by id",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetAllFeatureFlags",
-                    Method = HttpMethods.Get,
-                    Href = "/evaluate",
-                    Description = "Gets feature flag statuses for all groups",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetFeatureFlagGroupStatus",
-                    Method = HttpMethods.Get,
-                    Href = "/evaluate/{groupName}",
-                    Description = "Gets feature flag statuses for a group",
-                },
-                new ServiceOperationResponse
-                {
-                    Name = "GetFeatureFlagStatus",
-                    Method = HttpMethods.Get,
-                    Href = "/evaluate/{groupName}/{flagName}",
-                    Description = "Gets feature flag status for a flag in a group",
-                },
+                CreateGetResponse("GetServiceHealth", "/health", "Health check endpoint"),
+                CreateGetResponse("GetProducts", "/product", "Lists all products"),
+                CreateGetResponse("GetProduct", "/product/{productId}", "Gets a product by id"),
+                CreateGetResponse("GetRoles", "/role", "Lists all roles"),
+                CreateGetResponse("GetRole", "/role/{roleId}", "Gets a role by id"),
+                CreateGetResponse("GetEnvironments", "/environment", "Lists all environments"),
+                CreateGetResponse("GetEnvironment", "/environment/{environmentId}", "Gets an environment by id"),
+                CreateGetResponse("GetGroups", "/group", "Lists all feature groups"),
+                CreateGetResponse("GetGroup", "/group/{groupId}", "Gets a feature group by id"),
+                CreateGetResponse("GetFlags", "/flag", "Lists all feature flags"),
+                CreateGetResponse("GetFlag", "/flag/{flagId}", "Gets a feature flag by id"),
+                CreateGetResponse("GetStatuses", "/status", "Lists all stored feature flag status rows"),
+                CreateGetResponse("GetStatus", "/status/{statusId}", "Gets a stored feature flag status row by id"),
+                CreateGetResponse("GetAllFeatureFlags", "/evaluate", "Gets feature flag statuses for all groups"),
+                CreateGetResponse("GetFeatureFlagGroupStatus", "/evaluate/{groupName}", "Gets feature flag statuses for a group"),
+                CreateGetResponse("GetFeatureFlagStatus", "/evaluate/{groupName}/{flagName}", "Gets feature flag status for a flag in a group"),
             ],
             Links = new CollectionLinks
             {
@@ -194,14 +98,20 @@ public static class PublicEndpoints
         return Task.FromResult(Results.Ok(result));
     }
 
-    private static async Task<IResult> GetAllFeatureFlagsRoute(
-        [FromServices] IFeatureFlagService featureFlagService,
-        CancellationToken cancellationToken = default)
+    private static ServiceOperationResponse CreateGetResponse(string operationName, string path, string description)
     {
-        var result = await featureFlagService.GetAll(
-            cancellationToken);
+        return new ServiceOperationResponse
+        {
+            Name = operationName,
+            Method = HttpMethods.Get,
+            Href = path,
+            Description = description,
+        };
+    }
 
-        return Results.Ok(result);
+    private static async Task<IResult> GetAllFeatureFlagsRoute([FromServices] IFeatureFlagService featureFlagService, CancellationToken cancellationToken = default)
+    {
+        return Results.Ok(await featureFlagService.GetAll(cancellationToken));
     }
 
     private static async Task<IResult> GetFeatureFlagGroupStatusRoute(
@@ -209,11 +119,7 @@ public static class PublicEndpoints
         [FromServices] IFeatureFlagService featureFlagService,
         CancellationToken cancellationToken = default)
     {
-        var result = await featureFlagService.GetFeatureFlagGroupStatus(
-            request,
-            cancellationToken);
-
-        return Results.Ok(result);
+        return Results.Ok(await featureFlagService.GetFeatureFlagGroupStatus(request, cancellationToken));
     }
 
     private static async Task<IResult> GetFeatureFlagStatusRoute(
@@ -221,10 +127,6 @@ public static class PublicEndpoints
         [FromServices] IFeatureFlagService featureFlagService,
         CancellationToken cancellationToken = default)
     {
-        var result = await featureFlagService.GetFeatureFlagStatus(
-            request,
-            cancellationToken);
-
-        return Results.Ok(result);
+        return Results.Ok(await featureFlagService.GetFeatureFlagStatus(request, cancellationToken));
     }
 }
