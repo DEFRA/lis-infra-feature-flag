@@ -1,4 +1,4 @@
-// <copyright file="OpenApiMetadata.cs" company="Defra">
+﻿// <copyright file="OpenApiMetadata.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -13,33 +13,6 @@ public static class OpenApiMetadata
 
         public const string Description =
             "Retrieves the service root with available operations";
-    }
-
-    public static class GetProductsRoute
-    {
-        public const string Name = "GetProducts";
-        public const string Summary = "Get products";
-
-        public const string Description =
-            "Retrieves all products";
-    }
-
-    public static class GetProductRoute
-    {
-        public const string Name = "GetProduct";
-        public const string Summary = "Get product";
-
-        public const string Description =
-            "Retrieves a product by id";
-    }
-
-    public static class GetRolesRoute
-    {
-        public const string Name = "GetRoles";
-        public const string Summary = "Get roles";
-
-        public const string Description =
-            "Retrieves all roles";
     }
 
     public static class GetAllFeatureFlagsRoute

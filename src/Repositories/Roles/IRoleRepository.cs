@@ -9,4 +9,6 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Entities;
 public interface IRoleRepository
 {
     Task<List<Roles>> GetAll(CancellationToken cancellationToken = default);
+
+    Task<Roles?> GetById(Guid roleId, CancellationToken cancellationToken = default);
 }

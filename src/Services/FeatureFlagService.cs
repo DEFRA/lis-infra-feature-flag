@@ -9,11 +9,7 @@ using Defra.Livestock.Infra.FeatureFlag.Database.Extensions;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags.Common;
-using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Products;
-using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Roles;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
-using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
-using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Defra.Livestock.Infra.FeatureFlag.Services.Filters;
 using Defra.Livestock.Infra.FeatureFlag.Services.Models;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Extensions;
@@ -25,24 +21,18 @@ using Microsoft.Extensions.Logging;
 public class FeatureFlagService : IFeatureFlagService
 {
     private readonly IFeatureFlagStatusRepository featureFlagStatusRepository;
-    private readonly IProductRepository productRepository;
-    private readonly IRoleRepository roleRepository;
     private readonly IRepoStrategyFactory<FeatureFlagService> strategyFactory;
     private readonly IValidator<GetFeatureFlagGroupStatus> getFeatureFlagGroupStatusValidator;
     private readonly IValidator<GetFeatureFlagStatus> getFeatureFlagStatusValidator;
 
     public FeatureFlagService(
         IFeatureFlagStatusRepository featureFlagStatusRepository,
-        IProductRepository productRepository,
-        IRoleRepository roleRepository,
         IRepoStrategyFactory<FeatureFlagService> strategyFactory,
         IValidator<GetFeatureFlagGroupStatus> getFeatureFlagGroupStatusValidator,
         IValidator<GetFeatureFlagStatus> getFeatureFlagStatusValidator,
         ILogger<FeatureFlagService> logger)
     {
         this.featureFlagStatusRepository = featureFlagStatusRepository;
-        this.productRepository = productRepository;
-        this.roleRepository = roleRepository;
         this.strategyFactory = strategyFactory;
         this.getFeatureFlagGroupStatusValidator = getFeatureFlagGroupStatusValidator;
         this.getFeatureFlagStatusValidator = getFeatureFlagStatusValidator;
@@ -50,72 +40,6 @@ public class FeatureFlagService : IFeatureFlagService
         strategyFactory
             .WithDefaultEntityDescription("Feature flag statuses")
             .WithDefaultLogger(logger);
-    }
-
-    public async Task<ProductsResponse> GetProducts(CancellationToken cancellationToken = default)
-    {
-        var products = await productRepository.GetAll(cancellationToken);
-
-        return new ProductsResponse
-        {
-            Products =
-            [
-                .. products.Select(product => new ProductResponse
-                {
-                    Id = product.Id,
-                    Name = product.Name,
-                    Description = product.Description,
-                    Links = new ProductLinks { Self = new LinkResource { Href = $"/product/{product.Id:D}" }, },
-                })
-            ],
-            Links = new CollectionLinks
-            {
-                Self = new LinkResource { Href = "/product" },
-            },
-        };
-    }
-
-    public async Task<ProductResponse?> GetProduct(Guid productId, CancellationToken cancellationToken = default)
-    {
-        var product = await productRepository.GetById(productId, cancellationToken);
-
-        if (product is null)
-        {
-            return null;
-        }
-
-        return new ProductResponse
-        {
-            Id = product.Id,
-            Name = product.Name,
-            Description = product.Description,
-            Links = new ProductLinks
-            {
-                Self = new LinkResource { Href = $"/product/{product.Id:D}" },
-            },
-        };
-    }
-
-    public async Task<RolesResponse> GetRoles(CancellationToken cancellationToken = default)
-    {
-        var roles = await roleRepository.GetAll(cancellationToken);
-
-        return new RolesResponse
-        {
-            Roles =
-            [
-                .. roles.Select(role => new RoleResponse
-                {
-                    Id = role.Id,
-                    Name = role.Name,
-                    Description = role.Description,
-                }),
-            ],
-            Links = new CollectionLinks
-            {
-                Self = new LinkResource { Href = "/roles" },
-            },
-        };
     }
 
     public async Task<List<FeatureFlagGroupStatusResult>> GetAll(CancellationToken cancellationToken = default)

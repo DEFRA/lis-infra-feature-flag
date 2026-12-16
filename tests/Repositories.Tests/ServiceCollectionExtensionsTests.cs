@@ -5,7 +5,10 @@
 namespace Defra.Livestock.Infra.FeatureFlag.Repositories.Tests;
 
 using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Environments;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureGroups;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Microsoft.EntityFrameworkCore;
@@ -33,5 +36,8 @@ public class ServiceCollectionExtensionsTests
             .ShouldBeOfType<FeatureFlagStatusRepository>();
         provider.GetRequiredService<IProductRepository>().ShouldBeOfType<ProductRepository>();
         provider.GetRequiredService<IRoleRepository>().ShouldBeOfType<RoleRepository>();
+        provider.GetRequiredService<IEnvironmentRepository>().ShouldBeOfType<EnvironmentRepository>();
+        provider.GetRequiredService<IFeatureGroupRepository>().ShouldBeOfType<FeatureGroupRepository>();
+        provider.GetRequiredService<IFeatureFlagRepository>().ShouldBeOfType<FeatureFlagRepository>();
     }
 }

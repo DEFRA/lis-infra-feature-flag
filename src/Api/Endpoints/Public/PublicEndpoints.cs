@@ -1,4 +1,4 @@
-// <copyright file="PublicEndpoints.cs" company="Defra">
+﻿// <copyright file="PublicEndpoints.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -10,7 +10,6 @@ using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
 using Defra.Livestock.Infra.FeatureFlag.Models.Requests.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Products;
-using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Roles;
 using Defra.Livestock.Infra.FeatureFlag.Models.Responses.Root;
 using Defra.Livestock.Infra.FeatureFlag.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -30,35 +29,6 @@ public static class PublicEndpoints
             .WithMetadata(new IgnoreApiKeyCheck())
             .Produces<ServiceRootResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
             .ProducesProblem(StatusCodes.Status404NotFound);
-
-        app.MapGet(
-                RouteNames.Product,
-                GetProductsRoute)
-            .WithName(OpenApiMetadata.GetProductsRoute.Name)
-            .WithTags(nameof(RouteNames.Product))
-            .WithSummary(OpenApiMetadata.GetProductsRoute.Summary)
-            .WithDescription(OpenApiMetadata.GetProductsRoute.Description)
-            .Produces<ProductsResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
-        app.MapGet(
-                RouteNames.Product + $"/{{productId:guid}}",
-                GetProductRoute)
-            .WithName(OpenApiMetadata.GetProductRoute.Name)
-            .WithTags(nameof(RouteNames.Product))
-            .WithSummary(OpenApiMetadata.GetProductRoute.Summary)
-            .WithDescription(OpenApiMetadata.GetProductRoute.Description)
-            .Produces<ProductResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
-        app.MapGet(
-                RouteNames.Roles,
-                GetRolesRoute)
-            .WithName(OpenApiMetadata.GetRolesRoute.Name)
-            .WithTags(nameof(RouteNames.Roles))
-            .WithSummary(OpenApiMetadata.GetRolesRoute.Summary)
-            .WithDescription(OpenApiMetadata.GetRolesRoute.Description)
-            .Produces<RolesResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json);
 
         app.MapGet(
                 RouteNames.Evaluate,
@@ -121,14 +91,77 @@ public static class PublicEndpoints
                     Name = "GetProduct",
                     Method = HttpMethods.Get,
                     Href = "/product/{productId}",
-                    Description = "Gets product details by id",
+                    Description = "Gets a product by id",
                 },
                 new ServiceOperationResponse
                 {
                     Name = "GetRoles",
                     Method = HttpMethods.Get,
-                    Href = "/roles",
+                    Href = "/role",
                     Description = "Lists all roles",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetRole",
+                    Method = HttpMethods.Get,
+                    Href = "/role/{roleId}",
+                    Description = "Gets a role by id",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetEnvironments",
+                    Method = HttpMethods.Get,
+                    Href = "/environment",
+                    Description = "Lists all environments",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetEnvironment",
+                    Method = HttpMethods.Get,
+                    Href = "/environment/{environmentId}",
+                    Description = "Gets an environment by id",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetGroups",
+                    Method = HttpMethods.Get,
+                    Href = "/group",
+                    Description = "Lists all feature groups",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetGroup",
+                    Method = HttpMethods.Get,
+                    Href = "/group/{groupId}",
+                    Description = "Gets a feature group by id",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetFlags",
+                    Method = HttpMethods.Get,
+                    Href = "/flag",
+                    Description = "Lists all feature flags",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetFlag",
+                    Method = HttpMethods.Get,
+                    Href = "/flag/{flagId}",
+                    Description = "Gets a feature flag by id",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetStatuses",
+                    Method = HttpMethods.Get,
+                    Href = "/status",
+                    Description = "Lists all stored feature flag status rows",
+                },
+                new ServiceOperationResponse
+                {
+                    Name = "GetStatus",
+                    Method = HttpMethods.Get,
+                    Href = "/status/{statusId}",
+                    Description = "Gets a stored feature flag status row by id",
                 },
                 new ServiceOperationResponse
                 {
@@ -159,34 +192,6 @@ public static class PublicEndpoints
         };
 
         return Task.FromResult(Results.Ok(result));
-    }
-
-    private static async Task<IResult> GetProductsRoute(
-        [FromServices] IFeatureFlagService featureFlagService,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await featureFlagService.GetProducts(cancellationToken);
-
-        return Results.Ok(result);
-    }
-
-    private static async Task<IResult> GetProductRoute(
-        Guid productId,
-        [FromServices] IFeatureFlagService featureFlagService,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await featureFlagService.GetProduct(productId, cancellationToken);
-
-        return result is null ? Results.NotFound() : Results.Ok(result);
-    }
-
-    private static async Task<IResult> GetRolesRoute(
-        [FromServices] IFeatureFlagService featureFlagService,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await featureFlagService.GetRoles(cancellationToken);
-
-        return Results.Ok(result);
     }
 
     private static async Task<IResult> GetAllFeatureFlagsRoute(

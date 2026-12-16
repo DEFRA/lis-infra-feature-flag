@@ -10,4 +10,7 @@ public partial class RoleRepository
 {
     [LoggerMessage(LogLevel.Information, "Getting list of roles")]
     partial void LogGettingListOfRoles();
+
+    [LoggerMessage(LogLevel.Information, "Getting role by id {RoleId}")]
+    partial void LogGettingRoleById(Guid roleId);
 }

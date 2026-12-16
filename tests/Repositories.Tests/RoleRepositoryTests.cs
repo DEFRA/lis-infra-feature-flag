@@ -13,26 +13,55 @@ using NSubstitute;
 
 public class RoleRepositoryTests
 {
+    private static readonly Guid FirstId = Guid.NewGuid();
+
     [Fact]
-    public async Task GetAll_ShouldReturnRolesOrderedByName()
+    public async Task GetAll_ShouldReturnItemsOrderedByName()
+    {
+        await using var context = await CreateSeededContext();
+        var sut = new RoleRepository(context, Substitute.For<ILogger<RoleRepository>>());
+
+        var result = await sut.GetAll(TestContext.Current.CancellationToken);
+
+        result.Select(item => item.Name).ShouldBe(["agent", "staff"]);
+    }
+
+    [Fact]
+    public async Task GetById_ShouldReturnItem_WhenFound()
+    {
+        await using var context = await CreateSeededContext();
+        var sut = new RoleRepository(context, Substitute.For<ILogger<RoleRepository>>());
+
+        var result = await sut.GetById(FirstId, TestContext.Current.CancellationToken);
+
+        result.ShouldNotBeNull().Name.ShouldBe("staff");
+    }
+
+    [Fact]
+    public async Task GetById_ShouldReturnNull_WhenNotFound()
+    {
+        await using var context = await CreateSeededContext();
+        var sut = new RoleRepository(context, Substitute.For<ILogger<RoleRepository>>());
+
+        var result = await sut.GetById(Guid.NewGuid(), TestContext.Current.CancellationToken);
+
+        result.ShouldBeNull();
+    }
+
+    private static async Task<ReadOnlyPostgresDbContext> CreateSeededContext()
     {
         var databaseName = Guid.NewGuid().ToString();
+
         await using (var writeContext = new PostgresDbContext(
             new DbContextOptionsBuilder<PostgresDbContext>().UseInMemoryDatabase(databaseName).Options))
         {
             await writeContext.Roles.AddRangeAsync(
-                new Roles { Id = Guid.NewGuid(), Name = "viewer", Description = "Read-only access" },
-                new Roles { Id = Guid.NewGuid(), Name = "admin" });
+                new Roles { Id = FirstId, Name = "staff" },
+                new Roles { Id = Guid.NewGuid(), Name = "agent" });
             await writeContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        await using var readOnlyContext = new ReadOnlyPostgresDbContext(
+        return new ReadOnlyPostgresDbContext(
             new DbContextOptionsBuilder<ReadOnlyPostgresDbContext>().UseInMemoryDatabase(databaseName).Options);
-        var sut = new RoleRepository(readOnlyContext, Substitute.For<ILogger<RoleRepository>>());
-
-        var result = await sut.GetAll(TestContext.Current.CancellationToken);
-
-        result.Select(role => role.Name).ShouldBe(["admin", "viewer"]);
-        result[1].Description.ShouldBe("Read-only access");
     }
 }

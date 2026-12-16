@@ -5,7 +5,10 @@
 namespace Defra.Livestock.Infra.FeatureFlag.Services.Tests;
 
 using Defra.Livestock.Infra.FeatureFlag.Models;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Environments;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureGroups;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Defra.Livestock.Sdk.Api.Strategies.Abstractions.Operations;
@@ -18,7 +21,7 @@ using NSubstitute;
 public class ServiceCollectionExtensionsTests
 {
     [Fact]
-    public void AddServices_ShouldRegisterFeatureServiceAsTransient()
+    public void AddServices_ShouldRegisterServices()
     {
         var services = new ServiceCollection();
         var configuration = new ConfigurationBuilder()
@@ -30,6 +33,9 @@ public class ServiceCollectionExtensionsTests
         services.AddSingleton(repository);
         services.AddSingleton(Substitute.For<IProductRepository>());
         services.AddSingleton(Substitute.For<IRoleRepository>());
+        services.AddSingleton(Substitute.For<IEnvironmentRepository>());
+        services.AddSingleton(Substitute.For<IFeatureGroupRepository>());
+        services.AddSingleton(Substitute.For<IFeatureFlagRepository>());
         services.AddSingleton(logger);
         services.AddValidators();
 
@@ -38,6 +44,7 @@ public class ServiceCollectionExtensionsTests
 
         returnedServices.ShouldBeSameAs(services);
         provider.GetRequiredService<IFeatureFlagService>().ShouldBeOfType<FeatureFlagService>();
+        provider.GetRequiredService<IResourceService>().ShouldBeOfType<ResourceService>();
         provider.GetRequiredService<IRepoStrategyFactory<FeatureFlagService>>()
             .ShouldBeOfType<RepoStrategyFactory<FeatureFlagService>>();
     }

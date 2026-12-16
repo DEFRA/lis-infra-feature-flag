@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Health;
 using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
+using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Resources;
 using Defra.Livestock.Infra.FeatureFlag.Api.Exceptions;
 using Defra.Livestock.Infra.FeatureFlag.Api.Extensions;
 using Defra.Livestock.Infra.FeatureFlag.Api.Utils.Logging;
@@ -79,6 +80,7 @@ public static class Program
         app.UseRequests();
         app.UseHealthEndpoints();
         app.UsePublicEndpoints();
+        app.UseResourceEndpoints();
 
         return app;
     }

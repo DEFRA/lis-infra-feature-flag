@@ -38,18 +38,23 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 
 ### Endpoints
 
-`/` and `/health` are anonymous. `/evaluate`, `/product` and `/roles` need `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`, and accept an optional `role-name`.
+`/` and `/health` are anonymous. Every other endpoint needs `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`, and accept an optional `role-name`.
 
 | Method and path | Purpose |
 |---|---|
 | `GET /` | Service root with discoverable operations |
 | `GET /health` | Health check |
-| `GET /product` | Lists all products |
-| `GET /product/{productId}` | Gets a product by id |
-| `GET /roles` | Lists all roles |
+| `GET /product`, `GET /product/{productId}` | Lists all products, or gets one by id |
+| `GET /role`, `GET /role/{roleId}` | Lists all roles, or gets one by id |
+| `GET /environment`, `GET /environment/{environmentId}` | Lists all environments, or gets one by id |
+| `GET /group`, `GET /group/{groupId}` | Lists all feature groups, or gets one by id |
+| `GET /flag`, `GET /flag/{flagId}` | Lists all feature flags, or gets one by id |
+| `GET /status`, `GET /status/{statusId}` | Lists the stored status rows, or gets one by id, without evaluating them |
 | `GET /evaluate` | Status of every flag in every group (all records) |
 | `GET /evaluate/{groupName}` | Status of every flag in the group for the product, environment and role |
 | `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product, environment and role |
+
+Every resource includes `_links` to itself and to the resources it refers to; for example, a status row links to its product, group, flag, environment and role. A link is left out when the reference is null, which means "all". Get-by-id endpoints return 404 when the id is unknown.
 
 Errors use problem details. Header errors use `{"error": {"code": ..., "message": ...}}`.
 

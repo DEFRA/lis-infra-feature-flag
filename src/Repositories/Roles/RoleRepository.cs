@@ -24,4 +24,13 @@ public partial class RoleRepository(
 
         return result;
     }
+
+    public async Task<Roles?> GetById(Guid roleId, CancellationToken cancellationToken = default)
+    {
+        LogGettingRoleById(roleId);
+
+        return await readOnlyContext.Roles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(role => role.Id == roleId, cancellationToken);
+    }
 }
