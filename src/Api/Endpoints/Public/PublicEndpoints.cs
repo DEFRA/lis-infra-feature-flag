@@ -47,7 +47,7 @@ public static class PublicEndpoints
             .WithTags(nameof(RouteNames.Evaluate))
             .WithSummary(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Summary)
             .WithDescription(OpenApiMetadata.GetFeatureFlagGroupStatusRoute.Description)
-            .AddEndpointFilter<RequestHeaderMappingFilter<GetFeatureFlagGroupStatus>>()
+            .WithRequestHeaderMapping<GetFeatureFlagGroupStatus>()
             .AddEndpointFilter<ValidationFilter<GetFeatureFlagGroupStatus>>()
             .Produces<FeatureFlagGroupStatusResult>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -59,7 +59,7 @@ public static class PublicEndpoints
             .WithTags(nameof(RouteNames.Evaluate))
             .WithSummary(OpenApiMetadata.GetFeatureFlagStatusRoute.Summary)
             .WithDescription(OpenApiMetadata.GetFeatureFlagStatusRoute.Description)
-            .AddEndpointFilter<RequestHeaderMappingFilter<GetFeatureFlagStatus>>()
+            .WithRequestHeaderMapping<GetFeatureFlagStatus>()
             .AddEndpointFilter<ValidationFilter<GetFeatureFlagStatus>>()
             .Produces<FeatureFlagStatusResult>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)
             .ProducesProblem(StatusCodes.Status404NotFound);

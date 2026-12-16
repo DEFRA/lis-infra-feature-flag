@@ -16,15 +16,17 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddRequests(this IServiceCollection services, IConfigurationRoot config)
     {
-        ApiKey = config.GetValue<string>("ServiceApiKey");
+        var apiKey = config.GetValue<string>("ServiceApiKey");
+        ApiKey = apiKey;
 
-        if (string.IsNullOrWhiteSpace(ApiKey))
+        if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new ArgumentException("ServiceApiKey configuration value is missing or empty");
         }
 
+        // Capture the key rather than reading the static property, so a later AddRequests call cannot change it.
         services.AddTransient<ApiKeyValidationMiddleware>(sp =>
-            new ApiKeyValidationMiddleware(ApiKey, sp.GetRequiredService<ILogger<ApiKeyValidationMiddleware>>()));
+            new ApiKeyValidationMiddleware(apiKey, sp.GetRequiredService<ILogger<ApiKeyValidationMiddleware>>()));
 
         services.AddTransient<CorrelationIdValidationMiddleware>();
 

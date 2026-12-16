@@ -58,6 +58,13 @@ Every resource includes `_links` to itself and to the resources it refers to; fo
 
 Errors use problem details. Header errors use `{"error": {"code": ..., "message": ...}}`.
 
+### API documentation
+
+When `ApiDocs__Enabled` is `true` (it is in Development), the service serves its OpenAPI document at
+`/openapi/v1.json` and an interactive [Scalar](https://scalar.com) reference at `/scalar`. Neither needs the API key or
+a correlation id. In Scalar, enter the API key once under Authentication. Each request lists the headers it needs,
+with example values filled in.
+
 ### How flags are evaluated
 
 A status row applies to one environment and one role, or to all of them when `environment_id` or `role_id` is NULL.
@@ -137,6 +144,7 @@ the CDP portal for every deployed environment.
 | `ASPNETCORE_ENVIRONMENT` | Selects `appsettings.<Environment>.json` | no | `Production` |
 | `ASPNETCORE_URLS` | Address and port to bind. The container sets `http://+:8085` | no | .NET default |
 | `ServiceApiKey` | Secret. Key callers must send as `x-api-key`. The API does not start without it | yes | none (`test` in Development) |
+| `ApiDocs__Enabled` | Serve the OpenAPI document and the Scalar API reference | no | `false` (`true` in Development) |
 | `Postgres__ReadWriteConnectionString` | Read-write PostgreSQL connection string. With IAM authentication, leave out the password | yes | none (local postgres in Development) |
 | `Postgres__ReadOnlyConnectionString` | Read-only PostgreSQL connection string. With IAM authentication, leave out the password | no | the read-write connection string |
 | `Postgres__UseIamAuthentication` | Sign in to RDS with a short-lived IAM token in place of a password. SSL is then required | no | `false` |

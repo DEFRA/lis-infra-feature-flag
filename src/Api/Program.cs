@@ -1,4 +1,4 @@
-// <copyright file="Program.cs" company="Defra">
+﻿// <copyright file="Program.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -6,6 +6,7 @@ namespace Defra.Livestock.Infra.FeatureFlag.Api;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using Defra.Livestock.Infra.FeatureFlag.Api.Documentation;
 using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Health;
 using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Public;
 using Defra.Livestock.Infra.FeatureFlag.Api.Endpoints.Resources;
@@ -56,6 +57,7 @@ public static class Program
         builder.Host.UseSerilog(CdpLogging.Configuration);
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+        builder.Services.AddApiDocumentation();
 
         builder.Services.ConfigureHttpJsonOptions(options =>
         {
@@ -81,6 +83,7 @@ public static class Program
         app.UseHealthEndpoints();
         app.UsePublicEndpoints();
         app.UseResourceEndpoints();
+        app.UseApiDocumentation();
 
         return app;
     }
