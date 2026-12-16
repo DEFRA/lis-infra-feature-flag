@@ -16,5 +16,6 @@ public class RequestHeaderNamesTests
 
         RequestHeaderNames.ProductName.ShouldBe("product-name");
         RequestHeaderNames.EnvironmentName.ShouldBe("environment-name");
+        RequestHeaderNames.RoleName.ShouldBe("role-name");
     }
 }

@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
             services.AddStrategyFramework();
             services.AddRepoStrategyFactory<FeatureFlagService>();
             services.AddTransient<IFeatureFlagService, FeatureFlagService>();
+            services.AddTransient<IResourceService, ResourceService>();
 
             return services;
         }

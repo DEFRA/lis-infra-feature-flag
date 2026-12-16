@@ -5,7 +5,12 @@
 namespace Defra.Livestock.Infra.FeatureFlag.Repositories.Tests;
 
 using Defra.Livestock.Infra.FeatureFlag.Database;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Environments;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlags;
 using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureFlagStatuses;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.FeatureGroups;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Products;
+using Defra.Livestock.Infra.FeatureFlag.Repositories.Roles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 public class ServiceCollectionExtensionsTests
 {
     [Fact]
-    public void AddRepositories_ShouldRegisterFeatureFlagStatusRepository()
+    public void AddRepositories_ShouldRegisterRepositories()
     {
         var services = new ServiceCollection();
         var configuration = new ConfigurationBuilder()
@@ -21,16 +26,6 @@ public class ServiceCollectionExtensionsTests
             .Build();
 
         services.AddLogging();
-        services.AddSingleton(new PostgresConfiguration
-        {
-            ConnectionString = "Host=localhost;Database=feature_flags;Username=test;Password=test",
-        });
-        services.AddSingleton<IPostgresDataSourceFactory>(
-            _ => new PostgresDataSourceFactory(
-                new PostgresConfiguration
-                {
-                    ConnectionString = "Host=localhost;Database=feature_flags;Username=test;Password=test",
-                }));
         services.AddDbContext<ReadOnlyPostgresDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         var returnedServices = services.AddRepositories(configuration);
@@ -39,5 +34,10 @@ public class ServiceCollectionExtensionsTests
         returnedServices.ShouldBeSameAs(services);
         provider.GetRequiredService<IFeatureFlagStatusRepository>()
             .ShouldBeOfType<FeatureFlagStatusRepository>();
+        provider.GetRequiredService<IProductRepository>().ShouldBeOfType<ProductRepository>();
+        provider.GetRequiredService<IRoleRepository>().ShouldBeOfType<RoleRepository>();
+        provider.GetRequiredService<IEnvironmentRepository>().ShouldBeOfType<EnvironmentRepository>();
+        provider.GetRequiredService<IFeatureGroupRepository>().ShouldBeOfType<FeatureGroupRepository>();
+        provider.GetRequiredService<IFeatureFlagRepository>().ShouldBeOfType<FeatureFlagRepository>();
     }
 }

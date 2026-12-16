@@ -2,7 +2,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.RDS"/>
+    <PackageReference Include="Defra.Livestock.Sdk.Storage.Postgres"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Analyzers"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

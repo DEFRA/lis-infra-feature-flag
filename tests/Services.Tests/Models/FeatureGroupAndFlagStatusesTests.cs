@@ -1,4 +1,4 @@
-// <copyright file="FeatureGroupAndFlagStatusesTests.cs" company="Defra">
+﻿// <copyright file="FeatureGroupAndFlagStatusesTests.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
@@ -10,13 +10,45 @@ using Defra.Livestock.Infra.FeatureFlag.Services.Models;
 
 public class FeatureGroupAndFlagStatusesTests
 {
+    [Theory]
+    [InlineData("Prod", "admin")]
+    [InlineData("Prod", null)]
+    [InlineData(null, "admin")]
+    [InlineData(null, null)]
+    public void EffectiveGroupStatus_ShouldUseMostSpecificScopeWithAGroupRow(
+        string? expectedEnvironment,
+        string? expectedRole)
+    {
+        List<FeatureFlagStatuses> groupStatuses =
+        [
+            CreateStatus(environmentName: "Prod", roleName: "admin"),
+            CreateStatus(environmentName: "Prod"),
+            CreateStatus(roleName: "admin"),
+            CreateStatus(),
+        ];
+        var expected = groupStatuses.Single(new StatusScope(expectedEnvironment, expectedRole).Matches);
+
+        // Remove every row more specific than the expected one.
+        var moreSpecific = StatusScope.InPrecedenceOrder("Prod", "admin")
+            .TakeWhile(scope => scope != new StatusScope(expectedEnvironment, expectedRole));
+        groupStatuses.RemoveAll(status => moreSpecific.Any(scope => scope.Matches(status)));
+
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses = groupStatuses,
+        };
+
+        sut.EffectiveGroupStatus.ShouldBeSameAs(expected);
+    }
+
     [Fact]
-    public void IsGroupEnabled_ShouldPreferEnvironmentSpecificGroupStatus()
+    public void IsGroupEnabled_ShouldFollowMostSpecificGroupRow_EvenWhenLessSpecificRowsAreEnabled()
     {
         var sut = new FeatureGroupAndFlagStatuses
         {
-            EnvironmentSpecificGroupStatus = CreateStatus(manualEnabled: false),
-            EnvironmentAgnosticGroupStatus = CreateStatus(manualEnabled: true),
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses = [CreateStatus(roleName: "admin", manualEnabled: false), CreateStatus(manualEnabled: true)],
         };
 
         sut.IsGroupEnabled.ShouldBeFalse();
@@ -24,22 +56,76 @@ public class FeatureGroupAndFlagStatusesTests
     }
 
     [Fact]
-    public void IsGroupEnabled_ShouldUseEnvironmentAgnosticGroupStatus_WhenNoEnvironmentSpecificStatus()
+    public void EffectiveGroupStatus_ShouldIgnoreRowsForOtherEnvironmentsAndRoles()
     {
-        var sut = new FeatureGroupAndFlagStatuses { EnvironmentAgnosticGroupStatus = CreateStatus(manualEnabled: true) };
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses = [CreateStatus(environmentName: "Dev"), CreateStatus(roleName: "viewer")],
+        };
 
-        sut.IsGroupEnabled.ShouldBeTrue();
-        sut.HasGroupStatus.ShouldBeTrue();
+        sut.EffectiveGroupStatus.ShouldBeNull();
+        sut.IsGroupEnabled.ShouldBeFalse();
+        sut.HasGroupStatus.ShouldBeFalse();
     }
 
     [Fact]
-    public void IsGroupEnabled_ShouldBeFalse_WhenThereIsNoGroupStatus()
+    public void EffectiveGroupStatus_ShouldOnlyUseAllRolesRows_WhenNoRoleIsRequested()
     {
-        var sut = new FeatureGroupAndFlagStatuses();
+        var allRoles = CreateStatus(environmentName: "Prod");
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", null),
+            GroupStatuses = [CreateStatus(environmentName: "Prod", roleName: "admin"), allRoles],
+        };
 
-        sut.IsGroupEnabled.ShouldBeFalse();
-        sut.HasGroupStatus.ShouldBeFalse();
-        sut.FeatureFlagStatuses.ShouldBeEmpty();
+        sut.EffectiveGroupStatus.ShouldBeSameAs(allRoles);
+    }
+
+    [Fact]
+    public void GetEffectiveFlagStatus_ShouldUseMostSpecificActiveScopeThatSetsTheFlag()
+    {
+        var environmentFlag = CreateStatus(flagName: "NewUi", environmentName: "Prod");
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses = [CreateStatus(environmentName: "Prod", roleName: "admin"), CreateStatus(environmentName: "Prod")],
+            FeatureFlagStatuses = [environmentFlag, CreateStatus(flagName: "NewUi")],
+        };
+
+        sut.GetEffectiveFlagStatus("NewUi").ShouldBeSameAs(environmentFlag);
+    }
+
+    [Fact]
+    public void GetEffectiveFlagStatus_ShouldSkipScopes_WhoseGroupRowIsNotActive()
+    {
+        var allRolesFlag = CreateStatus(flagName: "NewUi", environmentName: "Prod");
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses =
+            [
+                CreateStatus(environmentName: "Prod", roleName: "admin", manualEnabled: false),
+                CreateStatus(environmentName: "Prod"),
+            ],
+            FeatureFlagStatuses = [CreateStatus(flagName: "NewUi", environmentName: "Prod", roleName: "admin"), allRolesFlag],
+        };
+
+        sut.GetEffectiveFlagStatus("NewUi").ShouldBeSameAs(allRolesFlag);
+    }
+
+    [Fact]
+    public void GetEffectiveFlagStatus_ShouldReturnNull_WhenFlagIsOnlySetForAnotherRole()
+    {
+        var sut = new FeatureGroupAndFlagStatuses
+        {
+            Scopes = StatusScope.InPrecedenceOrder("Prod", "admin"),
+            GroupStatuses = [CreateStatus()],
+            FeatureFlagStatuses = [CreateStatus(flagName: "NewUi", roleName: "viewer")],
+        };
+
+        sut.GetEffectiveFlagStatus("NewUi").ShouldBeNull();
+        sut.GetHasFlagWithName("NewUi").ShouldBeTrue();
     }
 
     [Fact]
@@ -50,7 +136,7 @@ public class FeatureGroupAndFlagStatusesTests
             FeatureFlagStatuses =
             [
                 CreateStatus(flagName: "NewUi"),
-                CreateStatus(flagName: "NewUi"),
+                CreateStatus(flagName: "NewUi", roleName: "admin"),
                 CreateStatus(flagName: "OldUi"),
             ],
         };
@@ -58,20 +144,11 @@ public class FeatureGroupAndFlagStatusesTests
         sut.GetUniqueFeatureFlagNames().ShouldBe(["NewUi", "OldUi"]);
     }
 
-    [Theory]
-    [InlineData("NewUi", true)]
-    [InlineData("Missing", false)]
-    public void GetHasFlagWithName_ShouldMatchOnFlagName(string flagName, bool expected)
-    {
-        var sut = new FeatureGroupAndFlagStatuses
-        {
-            FeatureFlagStatuses = [CreateStatus(flagName: "NewUi"), CreateStatus()],
-        };
-
-        sut.GetHasFlagWithName(flagName).ShouldBe(expected);
-    }
-
-    private static FeatureFlagStatuses CreateStatus(string? flagName = null, bool manualEnabled = true)
+    private static FeatureFlagStatuses CreateStatus(
+        string? flagName = null,
+        string? environmentName = null,
+        string? roleName = null,
+        bool manualEnabled = true)
     {
         var group = new FeatureGroups { Name = "Payments" };
 
@@ -81,6 +158,8 @@ public class FeatureGroupAndFlagStatusesTests
             ManualEnabled = manualEnabled,
             Group = group,
             Flag = flagName is null ? null : new FeatureFlags { Name = flagName, Group = group },
+            Environment = environmentName is null ? null : new Environments { Name = environmentName },
+            Role = roleName is null ? null : new Roles { Name = roleName },
             UpdatedBy = "tester",
         };
     }

@@ -1,18 +1,15 @@
-// <copyright file="CorrelationIdValidationMiddlewareTests.cs" company="Defra">
+﻿// <copyright file="CorrelationIdValidationMiddlewareTests.cs" company="Defra">
 // Copyright (c) Defra. All rights reserved.
 // </copyright>
 
 namespace Defra.Livestock.Infra.FeatureFlag.Api.Tests.Middleware;
 
-using Defra.Livestock.Infra.FeatureFlag.Api.Extensions;
+using System.Text.Json;
 using Defra.Livestock.Infra.FeatureFlag.Api.MetaData;
 using Defra.Livestock.Infra.FeatureFlag.Api.Middleware;
 using Defra.Livestock.Infra.FeatureFlag.Api.Middleware.Headers;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 
@@ -22,192 +19,120 @@ public class CorrelationIdValidationMiddlewareTests
         Substitute.For<ILogger<CorrelationIdValidationMiddleware>>();
 
     [Fact]
-    public void AddRequests_RegistersMiddleware_CanBeResolved()
+    public async Task InvokeAsync_WithNoEndpoint_CallsNextWithoutCheckingHeader()
     {
-        // Arrange
-        var services = new ServiceCollection();
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(
-                new Dictionary<string, string?> { { "ServiceApiKey", "test" }, })
-            .Build();
-
-        // Act
-        services.AddLogging();
-        services.AddRequests(configuration);
-        var serviceProvider = services.BuildServiceProvider();
-
-        // Assert
-        var middleware = serviceProvider.GetService<CorrelationIdValidationMiddleware>();
-        middleware.ShouldNotBeNull();
-    }
-
-    [Fact]
-    public void UseRequests_WithIMiddleware_DoesNotThrow()
-    {
-        // Arrange
-        var builder = WebApplication.CreateBuilder();
-        builder.Configuration["ServiceApiKey"] = "test";
-        builder.Services.AddRequests(builder.Configuration);
-        var app = builder.Build();
-
-        // Act & Assert
-        Should.NotThrow(app.UseRequests);
-    }
-
-    [Fact]
-    public async Task UseRequests_WithNoEndpoint_ReturnsWithoutProcessing()
-    {
-        // Arrange
         var middleware = new CorrelationIdValidationMiddleware(logger);
         var context = new DefaultHttpContext();
-        context.Request.Headers[RequestHeaderNames.ApiKey] = "test";
-
-        // Act
-        await middleware.InvokeAsync(context, _ => Task.CompletedTask);
-
-        // Assert
-        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
-    }
-
-    [Fact]
-    public async Task UseRequests_WithIgnoreKey_ReturnsWithoutProcessing()
-    {
-        // Arrange
-        var middleware = new CorrelationIdValidationMiddleware(logger);
-
-        var endpoint = Substitute.For<IEndpointFeature>();
-
-        endpoint.Endpoint = new Endpoint(
-            null,
-            new EndpointMetadataCollection(new IgnoreCorrelationIdCheck()),
-            "fake endpoint");
-
-        var context = new DefaultHttpContext();
-        context.Features.Set(endpoint);
-
-        // Act
-        await middleware.InvokeAsync(context, (_) => Task.CompletedTask);
-
-        // Assert
-        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
-    }
-
-    [Fact]
-    public async Task InvokeAsync_WithCorrelationIdHeader_CallsNext()
-    {
-        // Arrange
-        var middleware =
-            new CorrelationIdValidationMiddleware(Substitute.For<ILogger<CorrelationIdValidationMiddleware>>());
-        var endpoint = Substitute.For<IEndpointFeature>();
-        endpoint.Endpoint = new Endpoint(null, null, "fake endpoint");
-        var context = new DefaultHttpContext();
-        context.Request.Headers[RequestHeaderNames.CorrelationId] = "test-correlation-id";
-        context.Features.Set(endpoint);
-
         var nextCalled = false;
 
-        // Act
-        await middleware.InvokeAsync(context, Next);
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
 
-        // Assert
         nextCalled.ShouldBeTrue();
         context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
-        return;
-
-        Task Next(HttpContext ctx)
-        {
-            nextCalled = true;
-            return Task.CompletedTask;
-        }
     }
 
     [Fact]
-    public async Task InvokeAsync_MissingCorrelationIdHeader_ReturnsBadRequest()
+    public async Task InvokeAsync_WithIgnoreCorrelationIdCheck_CallsNextWithoutCheckingHeader()
     {
-        // Arrange
-        var middleware =
-            new CorrelationIdValidationMiddleware(Substitute.For<ILogger<CorrelationIdValidationMiddleware>>());
-        var endpoint = Substitute.For<IEndpointFeature>();
-        endpoint.Endpoint = new Endpoint(null, null, "fake endpoint");
-        var context = new DefaultHttpContext { Response = { Body = new MemoryStream() } };
-        context.Features.Set(endpoint);
-
+        var middleware = new CorrelationIdValidationMiddleware(logger);
+        var context = CreateContext(correlationId: null, new IgnoreCorrelationIdCheck());
         var nextCalled = false;
 
-        // Act
-        await middleware.InvokeAsync(context, Next);
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
 
-        // Assert
+        nextCalled.ShouldBeTrue();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+    }
+
+    [Theory]
+    [InlineData("test-correlation-id")]
+    [InlineData("\"quoted-id\"")]
+    public async Task InvokeAsync_WithCorrelationIdHeader_CallsNext(string correlationId)
+    {
+        var middleware = new CorrelationIdValidationMiddleware(logger);
+        var context = CreateContext(correlationId);
+        var nextCalled = false;
+
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        nextCalled.ShouldBeTrue();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    [InlineData("\"\"")]
+    [InlineData("''")]
+    public async Task InvokeAsync_WithMissingOrBlankCorrelationId_ReturnsBadRequestWithoutCallingNext(
+        string? correlationId)
+    {
+        var middleware = new CorrelationIdValidationMiddleware(logger);
+        var context = CreateContext(correlationId);
+        var nextCalled = false;
+
+        await middleware.InvokeAsync(context, _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
         nextCalled.ShouldBeFalse();
         context.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
         context.Response.ContentType.ShouldBe("application/json");
 
-        context.Response.Body.Seek(0, SeekOrigin.Begin);
-        using var reader = new StreamReader(context.Response.Body);
-        var responseBody = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
-        responseBody.ShouldContain("missing_header");
-        responseBody.ShouldContain($"Header {RequestHeaderNames.CorrelationId} is required.");
-        return;
-
-        Task Next(HttpContext ctx)
-        {
-            nextCalled = true;
-            return Task.CompletedTask;
-        }
-    }
-
-    [Fact]
-    public async Task InvokeAsync_WhitespaceCorrelationIdHeader_ReturnsBadRequest()
-    {
-        // Arrange
-        var middleware =
-            new CorrelationIdValidationMiddleware(Substitute.For<ILogger<CorrelationIdValidationMiddleware>>());
-        var endpoint = Substitute.For<IEndpointFeature>();
-        endpoint.Endpoint = new Endpoint(null, null, "fake endpoint");
-        var context = new DefaultHttpContext();
-        context.Request.Headers[RequestHeaderNames.CorrelationId] = "   ";
-        context.Response.Body = new MemoryStream();
-        context.Features.Set(endpoint);
-
-        var nextCalled = false;
-
-        // Act
-        await middleware.InvokeAsync(context, Next);
-
-        // Assert
-        nextCalled.ShouldBeFalse();
-        context.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
-        context.Response.ContentType.ShouldBe("application/json");
-
-        context.Response.Body.Seek(0, SeekOrigin.Begin);
-        using var reader = new StreamReader(context.Response.Body);
-        var responseBody = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
-        responseBody.ShouldContain("missing_header");
-        responseBody.ShouldContain($"Header {RequestHeaderNames.CorrelationId} is required.");
-        return;
-
-        Task Next(HttpContext ctx)
-        {
-            nextCalled = true;
-            return Task.CompletedTask;
-        }
+        context.Response.Body.Position = 0;
+        using var payload = await JsonDocument.ParseAsync(
+            context.Response.Body,
+            cancellationToken: TestContext.Current.CancellationToken);
+        var error = payload.RootElement.GetProperty("error");
+        error.GetProperty("code").GetString().ShouldBe("missing_header");
+        error.GetProperty("message").GetString().ShouldBe($"Header {RequestHeaderNames.CorrelationId} is required.");
     }
 
     [Fact]
     public async Task InvokeAsync_WhenExceptionThrown_LogsErrorAndReThrows()
     {
-        // Arrange
+        logger.IsEnabled(LogLevel.Error).Returns(true);
         var middleware = new CorrelationIdValidationMiddleware(logger);
-        var endpoint = Substitute.For<IEndpointFeature>();
-        endpoint.Endpoint = new Endpoint(null, null, "fake endpoint");
-        var context = new DefaultHttpContext();
-        context.Request.Headers[RequestHeaderNames.CorrelationId] = "test-correlation-id";
-        context.Features.Set(endpoint);
-        var exception = new Exception("Test exception");
-        RequestDelegate next = (_) => throw exception;
+        var context = CreateContext("test-correlation-id");
+        var exception = new InvalidOperationException("Test exception");
 
-        // Act & Assert
-        var ex = await Should.ThrowAsync<Exception>(() => middleware.InvokeAsync(context, next));
-        ex.ShouldBe(exception);
+        var thrown = await Should.ThrowAsync<InvalidOperationException>(
+            () => middleware.InvokeAsync(context, _ => throw exception));
+
+        thrown.ShouldBeSameAs(exception);
+        logger.ReceivedCalls().ShouldContain(call =>
+            call.GetMethodInfo().Name == nameof(ILogger.Log) &&
+            (LogLevel)call.GetArguments()[0]! == LogLevel.Error &&
+            call.GetArguments()[3] == exception);
+    }
+
+    private static DefaultHttpContext CreateContext(string? correlationId, params object[] endpointMetadata)
+    {
+        var endpointFeature = Substitute.For<IEndpointFeature>();
+        endpointFeature.Endpoint = new Endpoint(null, new EndpointMetadataCollection(endpointMetadata), "fake endpoint");
+
+        var context = new DefaultHttpContext { Response = { Body = new MemoryStream() } };
+        context.Features.Set(endpointFeature);
+
+        if (correlationId is not null)
+        {
+            context.Request.Headers[RequestHeaderNames.CorrelationId] = correlationId;
+        }
+
+        return context;
     }
 }

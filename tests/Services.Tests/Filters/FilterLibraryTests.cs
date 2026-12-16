@@ -72,36 +72,6 @@ public class FilterLibraryTests
     }
 
     [Theory]
-    [InlineData(null, null, true)]
-    [InlineData(null, "NewUi", false)]
-    [InlineData("Prod", null, false)]
-    public void EnvironmentAgnosticGroupStatus_ShouldMatchGroupRowWithoutEnvironment(
-        string? environmentName,
-        string? flagName,
-        bool expected)
-    {
-        var select = FilterLibrary.GroupStatusSelect.EnvironmentAgnosticGroupStatus();
-
-        select(CreateStatus(flagName: flagName, environmentName: environmentName)).ShouldBe(expected);
-    }
-
-    [Theory]
-    [InlineData("Prod", null, "Prod", true)]
-    [InlineData("Dev", null, "Prod", false)]
-    [InlineData(null, null, "Prod", false)]
-    [InlineData("Prod", "NewUi", "Prod", false)]
-    public void EnvironmentSpecificGroupStatus_ShouldMatchGroupRowForEnvironment(
-        string? statusEnvironmentName,
-        string? flagName,
-        string environmentName,
-        bool expected)
-    {
-        var select = FilterLibrary.GroupStatusSelect.EnvironmentSpecificGroupStatus(environmentName);
-
-        select(CreateStatus(flagName: flagName, environmentName: statusEnvironmentName)).ShouldBe(expected);
-    }
-
-    [Theory]
     [InlineData("NewUi", true)]
     [InlineData(null, false)]
     public void AllFlags_ShouldMatchFlagRowsOnly(string? flagName, bool expected)

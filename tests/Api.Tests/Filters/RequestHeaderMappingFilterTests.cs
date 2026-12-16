@@ -35,6 +35,7 @@ public class RequestHeaderMappingFilterTests
         var httpContext = new DefaultHttpContext();
         httpContext.Request.Headers[RequestHeaderNames.ProductName] = "LIS";
         httpContext.Request.Headers[RequestHeaderNames.EnvironmentName] = "dev";
+        httpContext.Request.Headers[RequestHeaderNames.RoleName] = "admin";
         var expected = new object();
 
         var result = await sut.InvokeAsync(
@@ -44,6 +45,7 @@ public class RequestHeaderMappingFilterTests
         result.ShouldBeSameAs(expected);
         request.ProductName.ShouldBe("LIS");
         request.EnvironmentName.ShouldBe("dev");
+        request.RoleName.ShouldBe("admin");
     }
 
     [Fact]
@@ -52,12 +54,14 @@ public class RequestHeaderMappingFilterTests
         var request = CreateRequest();
         request.ProductName = "existing-product";
         request.EnvironmentName = "existing-environment";
+        request.RoleName = "existing-role";
         var next = Substitute.For<EndpointFilterDelegate>();
 
         await sut.InvokeAsync(new DefaultEndpointFilterInvocationContext(new DefaultHttpContext(), request), next);
 
         request.ProductName.ShouldBe("existing-product");
         request.EnvironmentName.ShouldBe("existing-environment");
+        request.RoleName.ShouldBe("existing-role");
         await next.ReceivedWithAnyArgs(1).Invoke(default!);
     }
 

@@ -4,10 +4,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.0.4" />
-    <PackageVersion Include="AWSSDK.RDS" Version="4.1.2.1" />
     <PackageVersion Include="AWSSDK.SecretsManager" Version="4.0.1.9" />
     <PackageVersion Include="Defra.Livestock.Sdk.Api.Strategies" Version="0.2.0" />
     <PackageVersion Include="Defra.Livestock.Sdk.Api.Strategies.Abstractions" Version="0.1.0" />
+    <PackageVersion Include="Defra.Livestock.Sdk.Storage.Postgres" Version="0.1.0" />
     <PackageVersion Include="Elastic.CommonSchema.Serilog" Version="9.0.0" />
     <PackageVersion Include="Elastic.Serilog.Enrichers.Web" Version="9.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
@@ -35,7 +35,8 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.5.1" />
     <PackageVersion Include="Serilog" Version="4.3.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Enrichers.ClientInfo" Version="3.0.0" />

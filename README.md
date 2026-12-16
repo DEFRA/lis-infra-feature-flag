@@ -38,15 +38,52 @@ See [HUB-ARCHITECTURE.md](https://github.com/DEFRA/lis-dev/blob/main/HUB-ARCHITE
 
 ### Endpoints
 
-Paths under `/evaluate` need the `x-api-key`, `x-cdp-request-id`, `product-name` and `environment-name` headers.
+`/` and `/health` are anonymous. Every other endpoint needs `x-api-key` and `x-cdp-request-id`. `/evaluate/{groupName}` and `/evaluate/{groupName}/{flagName}` also need `product-name` and `environment-name`, and accept an optional `role-name`.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /` | Service root with discoverable operations |
 | `GET /health` | Health check |
-| `GET /evaluate/{groupName}` | Status of every flag in the group for the product and environment |
-| `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product and environment |
+| `GET /product`, `GET /product/{productId}` | Lists all products, or gets one by id |
+| `GET /role`, `GET /role/{roleId}` | Lists all roles, or gets one by id |
+| `GET /environment`, `GET /environment/{environmentId}` | Lists all environments, or gets one by id |
+| `GET /group`, `GET /group/{groupId}` | Lists all feature groups, or gets one by id |
+| `GET /flag`, `GET /flag/{flagId}` | Lists all feature flags, or gets one by id |
+| `GET /status`, `GET /status/{statusId}` | Lists the stored status rows, or gets one by id, without evaluating them |
+| `GET /evaluate` | Status of every flag in every group (all records) |
+| `GET /evaluate/{groupName}` | Status of every flag in the group for the product, environment and role |
+| `GET /evaluate/{groupName}/{flagName}` | Status of one flag in the group for the product, environment and role |
+
+Every resource includes `_links` to itself and to the resources it refers to; for example, a status row links to its product, group, flag, environment and role. A link is left out when the reference is null, which means "all". Get-by-id endpoints return 404 when the id is unknown.
 
 Errors use problem details. Header errors use `{"error": {"code": ..., "message": ...}}`.
+
+### API documentation
+
+When `ApiDocs__Enabled` is `true` (it is in Development), the service serves its OpenAPI document at
+`/openapi/v1.json` and an interactive [Scalar](https://scalar.com) reference at `/scalar`. Neither needs the API key or
+a correlation id. In Scalar, enter the API key once under Authentication. Each request lists the headers it needs,
+with example values filled in.
+
+### How flags are evaluated
+
+A status row applies to one environment and one role, or to all of them when `environment_id` or `role_id` is NULL.
+For a request, the service checks these scopes from most to least specific:
+
+1. the requested environment and role
+2. the requested environment, all roles
+3. all environments, the requested role
+4. all environments, all roles
+
+Without a `role-name` header, only scopes 2 and 4 apply.
+
+- **Group:** the group row in the most specific scope that has one decides whether the group is on. If the group is
+  off, every flag in it is off.
+- **Flag:** the flag row comes from the most specific scope that has both an active group row and a row for that flag.
+  A flag override only takes effect when its scope also has an active group row.
+- A flag set only for other environments or roles is listed as off.
+
+`GET /evaluate` ignores environment and role, and reports a flag as on if any of its rows is active.
 
 ### Correlation ID
 
@@ -107,10 +144,11 @@ the CDP portal for every deployed environment.
 | `ASPNETCORE_ENVIRONMENT` | Selects `appsettings.<Environment>.json` | no | `Production` |
 | `ASPNETCORE_URLS` | Address and port to bind. The container sets `http://+:8085` | no | .NET default |
 | `ServiceApiKey` | Secret. Key callers must send as `x-api-key`. The API does not start without it | yes | none (`test` in Development) |
-| `ConnectionStrings__PostgresConnection` | Read-write PostgreSQL connection string | yes | none (local postgres in Development) |
-| `ConnectionStrings__ReadOnlyPostgresConnection` | Read-only PostgreSQL connection string | yes | none (local postgres in Development) |
-| `PostgresConfiguration__UseIamAuthentication` | Sign in to RDS with an IAM token in place of a password | no | `false` |
-| `AWS__Region` | AWS region used for IAM tokens | no | `eu-west-2` |
+| `ApiDocs__Enabled` | Serve the OpenAPI document and the Scalar API reference | no | `false` (`true` in Development) |
+| `Postgres__ReadWriteConnectionString` | Read-write PostgreSQL connection string. With IAM authentication, leave out the password | yes | none (local postgres in Development) |
+| `Postgres__ReadOnlyConnectionString` | Read-only PostgreSQL connection string. With IAM authentication, leave out the password | no | the read-write connection string |
+| `Postgres__UseIamAuthentication` | Sign in to RDS with a short-lived IAM token in place of a password. SSL is then required | no | `false` |
+| `Postgres__AwsRegion` | AWS region used to sign IAM tokens | no | the default AWS region chain |
 | `AllowedHosts` | ASP.NET allowed hosts | no | `*` |
 | `Serilog__MinimumLevel__Default` | Log level | no | `Information` |
 

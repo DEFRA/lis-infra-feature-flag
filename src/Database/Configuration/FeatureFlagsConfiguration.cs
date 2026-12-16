@@ -41,5 +41,8 @@ public class FeatureFlagsConfiguration : IEntityTypeConfiguration<FeatureFlags>
         builder.HasOne(flag => flag.Group)
             .WithMany(group => group.FeatureFlags)
             .HasForeignKey(flag => flag.GroupId);
+
+        builder.HasIndex(flag => flag.Name)
+            .IsUnique();
     }
 }

@@ -9,4 +9,6 @@ public abstract class OperationByProductAndEnvironment
     public string? ProductName { get; set; }
 
     public string? EnvironmentName { get; set; }
+
+    public string? RoleName { get; set; }
 }

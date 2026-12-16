@@ -9,6 +9,9 @@ using Defra.Livestock.Infra.FeatureFlag.Models.Responses.FeatureFlags;
 
 public interface IFeatureFlagService
 {
+    Task<List<FeatureFlagGroupStatusResult>> GetAll(
+        CancellationToken cancellationToken = default);
+
     Task<FeatureFlagGroupStatusResult> GetFeatureFlagGroupStatus(
         GetFeatureFlagGroupStatus request,
         CancellationToken cancellationToken = default);

@@ -23,6 +23,12 @@ public class PostgresDbContextTests
         context.FeatureGroups.ShouldNotBeNull();
         context.FeatureFlags.ShouldNotBeNull();
         context.FeatureFlagStatuses.ShouldNotBeNull();
+        context.Roles.ShouldNotBeNull();
+
+        var roleEntity = designTimeModel.FindEntityType(typeof(Roles));
+        roleEntity.ShouldNotBeNull();
+        roleEntity.GetTableName().ShouldBe("roles");
+        roleEntity.GetIndexes().ShouldHaveSingleItem().IsUnique.ShouldBeTrue();
 
         var statusEntity = designTimeModel.FindEntityType(typeof(FeatureFlagStatuses));
         statusEntity.ShouldNotBeNull();
@@ -38,7 +44,12 @@ public class PostgresDbContextTests
             .ShouldBe(ColumnTypes.DateTimeOffSet);
         statusEntity.GetForeignKeys().Select(foreignKey => foreignKey.PrincipalEntityType.ClrType)
             .OrderBy(type => type.Name, StringComparer.OrdinalIgnoreCase)
-            .ShouldBe([typeof(Environments), typeof(FeatureFlags), typeof(FeatureGroups), typeof(Products)]);
+            .ShouldBe([typeof(Environments), typeof(FeatureFlags), typeof(FeatureGroups), typeof(Products), typeof(Roles)]);
+        var scopeKey = statusEntity.GetIndexes().Single(index => index.IsUnique);
+        scopeKey.GetDatabaseName().ShouldBe("feature_flag_statuses_scope_key");
+        scopeKey.Properties.Select(property => property.GetColumnName())
+            .ShouldBe(["product_id", "group_id", "flag_id", "environment_id", "role_id"]);
+        scopeKey.GetAreNullsDistinct().ShouldBe(false);
 
         var productEntity = designTimeModel.FindEntityType(typeof(Products));
         productEntity.ShouldNotBeNull();

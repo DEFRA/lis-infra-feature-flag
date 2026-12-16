@@ -31,6 +31,11 @@ public class RequestHeaderMappingFilter<T>
             request.EnvironmentName = environment;
         }
 
+        if (context.HttpContext.Request.Headers.TryGetValue(RequestHeaderNames.RoleName, out var role))
+        {
+            request.RoleName = role;
+        }
+
         return await next(context);
     }
 }

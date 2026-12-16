@@ -10,13 +10,15 @@ public class FeatureFlagStatuses
 {
     public Guid Id { get; set; }
 
-    public Guid? ProductId { get; set; }
+    public Guid ProductId { get; set; }
 
     public Guid GroupId { get; set; }
 
     public Guid? FlagId { get; set; }
 
     public Guid? EnvironmentId { get; set; }
+
+    public Guid? RoleId { get; set; }
 
     public ActivationType ActivationType { get; set; }
 
@@ -37,4 +39,6 @@ public class FeatureFlagStatuses
     public FeatureFlags? Flag { get; set; }
 
     public Environments? Environment { get; set; }
+
+    public Roles? Role { get; set; }
 }

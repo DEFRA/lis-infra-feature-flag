@@ -30,18 +30,6 @@ public static class FilterLibrary
                 (flagName != null && featureFlagStatus.Flag != null && featureFlagStatus.Flag.Name == flagName);
     }
 
-    public static class GroupStatusSelect
-    {
-        public static Func<FeatureFlagStatuses, bool> EnvironmentAgnosticGroupStatus() =>
-            featureFlagStatus =>
-                featureFlagStatus.Environment == null && featureFlagStatus.Flag == null;
-
-        public static Func<FeatureFlagStatuses, bool> EnvironmentSpecificGroupStatus(string? environmentName) =>
-            featureFlagStatus =>
-                featureFlagStatus.Environment != null &&
-                featureFlagStatus.Environment.Name == environmentName && featureFlagStatus.Flag == null;
-    }
-
     public static class FlagStatusSelect
     {
         public static Func<FeatureFlagStatuses, bool> AllFlags() =>

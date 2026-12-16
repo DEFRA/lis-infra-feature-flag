@@ -110,6 +110,7 @@ public class GetFeatureFlagStatusValidatorTests
     [Theory]
     [InlineData("dev")]
     [InlineData("test")]
+    [InlineData("perf-test")]
     [InlineData("ext-test")]
     [InlineData("prod")]
     public void Should_Not_Have_Error_When_EnvironmentName_Constraint_Valid(string environmentName)
@@ -209,6 +210,28 @@ public class GetFeatureFlagStatusValidatorTests
         var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.FlagName);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("admin")]
+    public void Should_Not_Have_Error_When_RoleName_Is_Absent_Or_Valid(string? roleName)
+    {
+        var model = CreateValidRequest();
+
+        model.RoleName = roleName;
+
+        validator.TestValidate(model).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Should_Have_Error_When_RoleName_Exceeds_100_Characters()
+    {
+        var model = CreateValidRequest();
+
+        model.RoleName = new string('a', 101);
+
+        validator.TestValidate(model).ShouldHaveValidationErrorFor(x => x.RoleName);
     }
 
     [Fact]

@@ -26,6 +26,7 @@ public partial class FeatureFlagStatusRepository(
             .Include(p => p.Environment)
             .Include(p => p.Flag)
             .Include(p => p.Group)
+            .Include(p => p.Role)
             .ToListAsync(cancellationToken);
 
         return result;
